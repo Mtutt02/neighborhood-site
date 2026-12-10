@@ -80,6 +80,14 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/seo?f=sitemap"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/api/seo?f=llms"
+    },
+    {
       "source": "/d/:slug([0-9a-f]{8})",
       "destination": "/"
     },

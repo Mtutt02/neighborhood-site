@@ -6,6 +6,7 @@
    store from the path (views.js), exactly as before.
    Never breaks a link: no match, a slug two stores share, or any error serves the plain page.
    Reads only what the app already reads with the public anon key (active stores). */
+import { withSeo } from './_seo.js';
 export const config = { runtime: 'edge' };
 
 const SB = 'https://ubqtmlgvcyqjvdzljslh.supabase.co';
@@ -88,7 +89,7 @@ export default async function handler(req) {
   try {
     if (slug.length < 2) return plain();
     const sbh = { headers: { apikey: ANON, authorization: `Bearer ${ANON}` } };
-    const r = await fetch(`${SB}/rest/v1/stores?select=id,name,bio,store_kind,avatar_url,cover_url,cover_type,public_area,fulfillment_delivery&is_active=eq.true`, sbh);
+    const r = await fetch(`${SB}/rest/v1/stores?select=id,name,bio,store_kind,store_types,food_categories,avatar_url,cover_url,cover_type,public_area,location_reveal,fulfillment_delivery&is_active=eq.true`, sbh);
     if (!r.ok) return plain();
     const store = storeForSlug(await r.json(), slug);
     if (!store) return plain();
@@ -100,7 +101,13 @@ export default async function handler(req) {
         if (d.ok) dish = ((await d.json())[0] || {}).image_url || '';
       } catch (e) { /* brand card */ }
     }
-    return new Response(withPreview(html, previewFor(store, origin, dish)), {
+    /* crawlers that never run the app: schema.org JSON-LD + the menu as plain HTML (api/_seo.js); a failure here leaves the preview page as it was */
+    let page = withPreview(html, previewFor(store, origin, dish));
+    try {
+      const m = await fetch(`${SB}/rest/v1/products?select=name,description,price_cents,category,image_url,sort_order,available&store_id=eq.${encodeURIComponent(store.id)}&sales_channel=eq.plate&available=eq.true&price_cents=gt.0&order=sort_order.asc.nullslast,id&limit=300`, sbh);
+      page = withSeo(page, store, m.ok ? await m.json() : [], `${origin}/${slugOf(store.name)}`);
+    } catch (e) { /* preview only */ }
+    return new Response(page, {
       status: 200,
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400' },
     });
