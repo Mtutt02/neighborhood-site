@@ -1,0 +1,2 @@
+/* LAUNCH BUILD (hub #1228, decision N9, 2026-11-23): empty on purpose. The 24 draft businesses (names + street addresses) that have not joined Munchor must not sit in a public file. Only r3-flags.js reads this, behind the showUnclaimed flag, which is OFF and cannot be turned on from a link. Preview data comes from tools/neighborhood-seed/gen-unclaimed.mjs (do not ship its output). */
+window.R3_UNCLAIMED=[];
