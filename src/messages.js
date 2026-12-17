@@ -74,7 +74,7 @@ function open(i){
 }
 document.addEventListener('help-thread-closed',()=>{ if(/^\/messages/.test((location.hash||'').slice(1))) refresh(); });
 /* the account menu button asks for a quiet unread count */
-function badge(){ if(!Auth.user()) return; load(false).then(paint).catch(()=>{}); }
+function badge(){ if(!Auth.user()) return; if(uidAt&&uidAt!==Auth.user().id){ list=[]; state='idle'; uidAt=null; } load(false).then(paint).catch(()=>{}); }
 return {view,open,refresh,badge,_load:load};
 })();
 window.Messages=Messages;
