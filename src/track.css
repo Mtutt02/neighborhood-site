@@ -187,3 +187,17 @@
 .hlp-send{flex:none;height:46px;min-width:68px;padding:0 16px;border-radius:23px;border:0;background:var(--gold);color:#fff;font:700 14px var(--body);cursor:pointer}
 .hlp-send:disabled{opacity:.4}
 @media (prefers-reduced-motion:reduce){.hlp-row:active{transform:none}}
+
+/* ---- Messages list (#/messages): order chats, newest first ---- */
+.msg-row{align-items:center}
+.msg-row .grow{min-width:0;display:block}
+.msg-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-sub{display:block;margin-top:1px;font:600 10px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink2)}
+.msg-snip{display:block;margin-top:3px;font:400 14px/1.3 var(--body);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-row.unread .msg-snip{color:var(--ink);font-weight:600}
+.msg-end{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.msg-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper)}
+.msg-av svg.i{width:20px;height:20px}
+.msg-acct{display:flex;align-items:center;justify-content:center;gap:8px}
+.msg-badge{margin-left:4px}
+.msg-badge[hidden]{display:none}

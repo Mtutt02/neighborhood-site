@@ -20,8 +20,8 @@ let H=null;   /* {id, view, msgs:{kitchen:[],driver:[]}, conv, claim, unread, bu
 
 const T=()=>typeof Track!=='undefined'?Track.state:null;
 const $s=sel=>document.querySelector('#sheet '+sel);
-const kitchenName=()=>{ const t=T(); return t&&t.o?(isDemo(t.o.id)?'Demo Kitchen':storeName(t.o.store_id)):'the kitchen'; };
-const driverName=()=>{ const t=T(); const n=t&&t.d&&t.d.driver&&t.d.driver.name; return n?String(n).split(' ')[0]:'your driver'; };
+const kitchenName=()=>{ if(H&&H.ext) return H.ext.kitchen; const t=T(); return t&&t.o?(isDemo(t.o.id)?'Demo Kitchen':storeName(t.o.store_id)):'the kitchen'; };
+const driverName=()=>{ if(H&&H.ext) return H.ext.driver||'your driver'; const t=T(); const n=t&&t.d&&t.d.driver&&t.d.driver.name; return n?String(n).split(' ')[0]:'your driver'; };
 const clock=at=>{ try{ return new Date(at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } };
 const shortNo=id=>isDemo(id)?'#7A3F':'#'+String(id||'').slice(0,4).toUpperCase();
 const online=()=>navigator.onLine!==false;
@@ -48,7 +48,16 @@ function stop(){
   if(!H) { fitReset(); return; }
   clearInterval(H.timer); if(H.chan&&sb){ try{ sb.removeChannel(H.chan); }catch(e){} }
   if(window.visualViewport){ visualViewport.removeEventListener('resize',fit); visualViewport.removeEventListener('scroll',fit); }
-  fitReset(); H=null;
+  const was=H.ext; fitReset(); H=null;
+  if(was) try{ document.dispatchEvent(new CustomEvent('help-thread-closed')); }catch(e){}
+}
+/* a thread opened straight from the Messages list (no tracking sheet): x = {orderId, kind:'kitchen'|'driver', kitchen, driver, conv, live}; back and close both return to the list */
+function openThread(x){
+  if(!Auth.user()){ signIn({then:()=>openThread(x)}); return; }
+  stop();
+  H={id:x.orderId,view:x.kind,ext:{kitchen:x.kitchen||'the kitchen',driver:x.driver||'',live:x.live!==false},msgs:{kitchen:[],driver:[]},conv:x.conv||null,claim:null,unread:0,busy:false,sending:false,err:'',reportReason:'',reportDone:false};
+  show(x.kind);
+  if(window.visualViewport){ visualViewport.addEventListener('resize',fit); visualViewport.addEventListener('scroll',fit); }
 }
 /* keep the sheet above the on-screen keyboard (iOS leaves fixed elements under it) */
 function fit(){
@@ -67,7 +76,7 @@ function show(view){
   if(view==='kitchen'||view==='driver') startChat(view);
   if(view==='report'&&H.reportDone===false){ const b=$s('#hl_rgo'); if(b) b.disabled=!H.reportReason; }
 }
-const bar=(title,kick)=>`<div class="hlp-bar">${H.view!=='home'?`<button class="hlp-back" onclick="Help.go('home')" aria-label="Back to help">${ic('chevLeft')}</button>`:''}<div class="grow"><div class="fh-kicker">${esc(kick||'Order '+shortNo(H.id)+' · '+kitchenName())}</div><h2 class="hlp-h">${esc(title)}</h2></div><button class="hlp-x" onclick="closeSheet()" aria-label="Close help">${ic('x')}</button></div>`;
+const bar=(title,kick)=>`<div class="hlp-bar">${H.view!=='home'?`<button class="hlp-back" onclick="${H.ext?'closeSheet()':"Help.go('home')"}" aria-label="${H.ext?'Back to messages':'Back to help'}">${ic('chevLeft')}</button>`:''}<div class="grow"><div class="fh-kicker">${esc(kick||'Order '+shortNo(H.id)+' · '+kitchenName())}</div><h2 class="hlp-h">${esc(title)}</h2></div><button class="hlp-x" onclick="closeSheet()" aria-label="Close help">${ic('x')}</button></div>`;
 
 function claimCard(){
   const c=H.claim&&H.claim.role==='diner'?H.claim.claim:null; if(!c) return '';
@@ -190,11 +199,12 @@ function paintMsgs(kind,stick){
 }
 function quick(t){ const i=$s('#hl_in'); if(!i) return; i.value=t; i.focus(); i.dispatchEvent(new Event('input')); }
 async function startChat(kind){
-  const t=T(); paintMsgs(kind,true);
+  const t=T()||{}; paintMsgs(kind,true);
   const inp=$s('#hl_in'), go=$s('#hl_go');
   const grow=()=>{ inp.style.height='auto'; inp.style.height=Math.min(112,inp.scrollHeight)+'px'; go.disabled=!inp.value.trim()||H.sending; };
   inp.addEventListener('input',grow); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); send(); } });
   if(isDemo(H.id)) return;
+  if(H.ext&&kind==='driver'&&!H.ext.live) chatErr('This delivery is finished, so you can read the chat but not reply.',true);
   if(kind==='driver'&&!H.conv){
     try{ const {data,error}=await sb.rpc('open_run_contact',{p_run:t.run&&t.run.id,p_party:'driver'});
       if(error) throw error; if(!data||!data.ok||!data.conversationId){ const e=data&&data.error; return chatErr(e==='closed'||e==='no_driver'?'You can message your driver once they reach the kitchen, and until your food is delivered.':'We couldn’t open the chat with your driver. Try again in a moment.',true); }
@@ -219,7 +229,7 @@ async function pull(kind,first){
     const keep=H.msgs[kind].filter(m=>(m.pending||m.failed)&&!have.has(m.id));
     const before=H.msgs[kind].length; H.msgs[kind]=rows.concat(keep);
     if(first||rows.length!==before) paintMsgs(kind,first||rows.length>before);
-    chatErr(''); if(kind==='kitchen'){ markRead(); H.unread=0; }
+    if(!(H.ext&&kind==='driver'&&!H.ext.live)) chatErr(''); if(kind==='kitchen'){ markRead(); H.unread=0; }
   }catch(e){ if(H===mine&&(first||!online())) chatErr(online()?'Messages aren’t loading right now. We’ll keep trying.':'No connection. Your messages will load when you’re back.'); }
 }
 function markRead(){ if(isDemo(H.id)||!uid()) return; sb.from('order_message_reads').upsert({order_id:H.id,user_id:uid(),last_read_at:new Date().toISOString()},{onConflict:'order_id,user_id'}).then(()=>{},()=>{}); }
@@ -258,6 +268,6 @@ async function loadUnread(){
   }catch(e){}
 }
 
-return {open,go:show,send,quick,reason,sendReport,cancel,get state(){ return H; }};
+return {open,openThread,go:show,send,quick,reason,sendReport,cancel,get state(){ return H; }};
 })();
 window.Help=Help;

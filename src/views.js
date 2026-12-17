@@ -102,6 +102,7 @@ function render(){
     else if(route.startsWith('/retail')&&window.RetailLane&&SHOPROW()) view=RetailLane();
     else if(route.startsWith('/tray')) view=TrayView();
     else if(route.startsWith('/order/')) view=OrderView(route.split('/')[2]);
+    else if(route.startsWith('/messages')&&window.Messages) view=Messages.view();
     else if(route.startsWith('/orders')) view=OrdersView();
     else if(route.startsWith('/open')) view=OpenStall();
     else if(route.startsWith('/claim')) view=ClaimView();
@@ -149,8 +150,10 @@ window.accountSheet=function(){
   if(!Auth.user()) return signIn({then:()=>go('#/orders')});
   openSheet(`<div class="fh-auth"><div class="fh-kicker">Signed in</div><div class="sign" style="font-size:24px;word-break:break-all">${esc(Auth.label())}</div>
     <div class="gap16"></div><button class="btn" onclick="closeSheet();go('#/orders')">${ic('receipt','sm')} Your orders</button>
+    <div class="gap8"></div><button class="btn ghost msg-acct" onclick="closeSheet();go('#/messages')">${ic('msg','sm')} Messages<span class="hlp-dot msg-badge" hidden></span></button>
     <div class="gap8"></div>${Auth.bridged?'<p class="muted" style="margin:0">You’re signed in with your Munchor account. To sign out or switch accounts, use Munchor.</p>':`<button class="btn ghost" onclick="Auth.signOut()">${ic('logout','sm')} Sign out</button>`}
     <p class="xs muted" style="margin:14px 0 0">This is your Munchor account. Change your details, payment history or delete the account in Munchor Food Hall: <a href="https://foodhall.munchor.com/account" target="_blank" rel="noopener">foodhall.munchor.com</a>.</p></div>`);
+  if(window.Messages) Messages.badge();
 };
 function trayBar(){
   const n=Tray.count(); if(!n)return '';
@@ -842,7 +845,7 @@ function OrderView(id){
 function OrdersView(){
   if(!Auth.user()) return signedOutOrders();
   const list=Orders.list;
-  const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('#/')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Your orders</div></div><button class="ibtn" aria-label="Account" onclick="accountSheet()">${ic('user')}</button></div>
+  const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('#/')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Your orders</div></div><button class="ibtn" aria-label="Messages" onclick="go('#/messages')">${ic('msg')}</button><button class="ibtn" aria-label="Account" onclick="accountSheet()">${ic('user')}</button></div>
     <div class="px rise">
       ${list.length?list.map(o=>{const k=stateOf(o);return `<button class="fh-orow" onclick="go('#/order/${o.id}')">${logoTile(DB.stall('live_'+o.store_id)||{name:storeName(o.store_id)},'av')}<span class="grow"><b>${esc(storeName(o.store_id))}</b><br><span class="sm muted">${esc(new Date(o.created_at).toLocaleDateString([], {month:'short',day:'numeric'}))} · ${money(o.total_cents||0)}</span></span><span class="fh-st ${k}">${o.fulfillment==='delivery'&&o.paid&&['sent','accepted','cooking','ready'].includes(k)?'Track on map':esc(ORDER_STATE[k].t.replace(/:.*/,''))}</span>${ic('chevRight','sm')}</button>`;}).join('')
         :`<div class="empty" style="padding-top:40px"><div class="sign">No orders yet</div><div class="hand">your first order is a tap away</div><div class="gap16"></div><button class="btn" onclick="go('#/')">Find food</button></div>`}
