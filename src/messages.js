@@ -30,7 +30,7 @@ async function load(force){
     sb.from('order_message_reads').select('order_id,last_read_at').eq('user_id',u.id).in('order_id',ids),
     sb.from('delivery_runs').select('id,order_id,status,customer_conversation_id').in('order_id',ids).not('customer_conversation_id','is',null)]);
   if(mq.error&&dq.error){ state='error'; throw mq.error; }
-  if(!Auth.user()||Auth.user().id!==u.id) return [];
+  if(!Auth.user()||Auth.user().id!==u.id){ state='idle'; return []; }
   const seen={}; (rq.data||[]).forEach(r=>{ seen[r.order_id]=new Date(r.last_read_at).getTime()||0; });
   const byOrder={}; (mq.data||[]).forEach(m=>{ const b=byOrder[m.order_id]||(byOrder[m.order_id]={last:m,unread:0}); if(m.sender_id!==u.id&&new Date(m.created_at).getTime()>(seen[m.order_id]||0)) b.unread++; });
   const out=[]; orders.forEach(o=>{ const b=byOrder[o.id]; if(b) out.push({kind:'kitchen',orderId:o.id,storeId:o.store_id,title:storeName(o.store_id),at:b.last.created_at,text:snip(b.last.content,b.last.sender_id===u.id),unread:b.unread}); });
@@ -59,6 +59,7 @@ function body(){
 }
 function paint(){ const w=document.getElementById('msg_list'); if(w) w.innerHTML=body(); const b=document.querySelector('.msg-badge'); if(b){ const n=unreadTotal(); b.textContent=n; b.hidden=!n; } }
 function view(){
+  if(Auth.user()&&uidAt&&uidAt!==Auth.user().id){ list=[]; state='idle'; uidAt=null; }
   if(!Auth.user()) return scr(`${topbar()}<div class="px"><div class="empty" style="padding-top:60px"><div class="sign">Your messages</div><p class="muted">Sign in to see your conversations with kitchens and drivers.</p><div class="gap16"></div><button class="btn" onclick="signIn({then:()=>render()})">Sign in</button><div class="gap8"></div><button class="btn ghost" onclick="goBack('#/')">Find food</button></div></div>`);
   const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('#/')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Messages</div></div><button class="ibtn" aria-label="Your orders" onclick="go('#/orders')">${ic('receipt')}</button></div>
     <div class="px rise"><p class="xs muted" style="margin:0 0 14px">Your chats with kitchens and drivers about your orders, newest first.</p><div id="msg_list" aria-live="polite">${body()}</div><div style="height:60px"></div></div>`);
