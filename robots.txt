@@ -1,0 +1,66 @@
+User-agent: *
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+Disallow: /claim/
+Disallow: /api/
+
+Sitemap: https://neighborhood.munchor.com/sitemap.xml

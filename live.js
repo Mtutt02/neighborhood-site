@@ -1,0 +1,3 @@
+/* Public connection details for the live Munchor backend — both are PUBLISHABLE by design (every Munchor website ships them).
+   Row-level security decides what the anon key can read; card details go straight to Stripe, never through this app. */
+const LIVE={url:"https://ubqtmlgvcyqjvdzljslh.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVicXRtbGd2Y3lxanZkemxqc2xoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1MTkxODEsImV4cCI6MjA5OTA5NTE4MX0.J1mHd2PpLVg2Xg-30ltTZt9FQHLARJxriZzI_M3uDf8",stripe:"pk_live_51P6gVgAoRrowIwN8EIufPGKxbmBrifwD2966pKDj2X2rPVod0tvwNtAHS96LUrd66uPYtmVXU0MOAf4I65cAN0oA00NCR6bgb2",app:"foodhall"};

@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["897SLHPZ4Y.com.munchor.foodhall"],
+        "appID": "897SLHPZ4Y.com.munchor.foodhall",
+        "components": [
+          { "/": "/claim/*", "exclude": true, "comment": "claim links stay in the browser (no native claim flow)" },
+          { "#": "/claim*", "exclude": true, "comment": "old #/claim?t= links too" },
+          { "/": "/api/*", "exclude": true },
+          { "/": "/img/*", "exclude": true },
+          { "/": "/vendor/*", "exclude": true },
+          { "/": "/*.*", "exclude": true, "comment": "files (js, css, webp, json, webmanifest)" },
+          { "/": "*", "comment": "the street, /<slug> store links, #/stall/<id>" }
+        ],
+        "paths": ["NOT /claim/*", "NOT /api/*", "NOT /img/*", "NOT /vendor/*", "*"]
+      }
+    ]
+  }
+}

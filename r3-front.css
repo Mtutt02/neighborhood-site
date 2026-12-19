@@ -1,0 +1,52 @@
+/* r3-front.css: the one dish on each Indie Kitchens front (r3-front.js) + the distance pill. Nothing here matches unless the script built a .r3-fp or a .r3-fp-mi, so flag OFF = the live street. */
+.r3-fp{position:absolute;left:var(--fx);top:var(--fy);width:var(--fw);transform:translate(-50%,-100%);z-index:4;pointer-events:none;opacity:0;transition:opacity .28s ease-out;contain:layout style}
+.r3-fp.in{opacity:1}
+/* the dish stands face-on on the counter in its vessel, like the plate on the walk-in page: one flat canvas (r3-front.js compose) with its own contact shadow and the shadow on the wall behind it. Thin rim (round 4). */
+.r3-fp-d{display:block;position:relative;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+.r3-fp-d::before{content:"";position:absolute;inset:6% 10% 6%}   /* the target is the dish itself, not the shadow room around it */
+.r3-fp-d:focus-visible,.r3-fp-more:focus-visible{outline:2px solid #F4EFE4;outline-offset:3px;border-radius:12px}
+.r3-fp-t{display:block;width:100%;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.r3-fp:not(.in) .r3-fp-t{transform:translateY(-10%)}
+.r3-fp-c{display:block;width:100%;height:auto}
+/* one line, solid: "name · price" (name only on a coming-soon kitchen). Opaque so it reads on dark slats and on pastel tile alike. */
+.r3-fp-tag{position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;width:max-content;max-width:min(78vw,300px);padding:6px 12px;border-radius:999px;background:#16100b;border:1px solid #d4b26a;color:#F4EFE4;font:600 13px/1.2 var(--r3-ui,system-ui);letter-spacing:.01em;pointer-events:none;box-shadow:0 5px 12px rgba(0,0,0,.4)}
+.r3-fp-tag b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3-fp-tag i{font-style:normal;font-weight:700;color:#E8CE8A;flex:none}
+.r3-fp-more{position:absolute;left:50%;top:calc(100% + 46px);transform:translateX(-50%);display:grid;place-items:center;width:max-content;white-space:nowrap;min-width:110px;min-height:44px;padding:0 6px;border:0;background:none;color:#F4EFE4;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+.r3-fp-more span{display:block;padding:6px 16px 7px;border-radius:999px;border:1px solid #e8ce8a;font:700 12px/1.2 var(--r3-ui,system-ui);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;background:#16100b;box-shadow:0 5px 12px rgba(0,0,0,.4)}
+.r3-fp-more span::after{content:" \203A";letter-spacing:0}
+@media (hover:hover){.r3-fp-more:hover span{background:#2a2017}}
+/* HOW FAR (tg 10492): one solid pill, "pin 2.3 mi", same look on the front (top right, over the stall) and on the card below it (status row). Only built when a location is set. */
+.r3-fp-mi{display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap;padding:5px 11px 5px 8px;border-radius:999px;background:#16100b;border:1px solid #d4b26a;color:#F4EFE4;font:700 13px/1.1 var(--r3-ui,system-ui);letter-spacing:.01em;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.r3-fp-mi .i{width:13px;height:13px;color:#E8CE8A;flex:none}
+.r3-fp-mi b{font-weight:700}
+.r3-fp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shotwrap>.r3-fp-mi{position:absolute;top:max(10px,var(--r3-clear,0px));right:18px;z-index:5;pointer-events:none}   /* --r3-clear: how far down the header + strip block reaches into this front, measured (r3.js r3Clear) */
+/* short phones (360x740, 360x800): the scene rises under the Open-near-you strip, so the pill drops below it (hood-ship-1126, found at 360x740) */
+@media (max-height:820px){.shotwrap>.r3-fp-mi{top:max(46px,var(--r3-clear,0px))}}
+/* Fold inner and wider (673x841, iPad, 1104x884): the scene rises under the header and the strip, so a pill at the top of it was hidden behind them. Under the sign instead (the sign ends 27% down the scene), on the wall beside the dish. */
+/* narrow phones: when the header + strip leave no room above the sign (r3.js r3Clear), the pill steps aside; the card at the bottom carries the same distance */
+@media (max-width:599px){.r3-street[data-pill="off"] .shotwrap>.r3-fp-mi{display:none}}
+@media (min-width:600px){.shotwrap>.r3-fp-mi{top:29.5%;right:7%}}
+.r3-card .r3-cl>.r3-fp-mi{margin-left:8px;box-shadow:none;padding:3px 9px 3px 7px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.r3-fp,.r3-fp-t{transition:none}.r3-fp:not(.in) .r3-fp-t{transform:none}.r3-fp{opacity:1}}
+
+/* THE MENU CARD (flyer shown whole, 4:5) + the full-flyer dialog */
+.r3-fp-card .r3-fp-sheet{display:block;border-radius:8px;overflow:hidden;background:#17110d;border:2px solid #d4b26a;box-shadow:0 12px 24px rgba(0,0,0,.5)}
+.r3-fp-card .r3-fp-sheet img{display:block;width:100%;height:100%;object-fit:contain}
+.r3-fp-card .r3-fp-d::before{inset:0}
+.r3-fp-card .r3-fp-tag i{font-weight:600;color:#E8CE8A}
+.r3-fp-board .r3-fp-tag{top:auto;bottom:8px;padding:4px 8px;font-size:11px}.r3-fp-board .r3-fp-tag i{display:none}
+.r3-fl{position:fixed;inset:0;z-index:9990;display:flex;flex-direction:column;background:rgba(12,9,6,.96);color:#F4EFE4;font-family:var(--r3-ui,system-ui)}
+.r3-fl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
+.r3-fl-bar b{font:600 17px/1.2 var(--r3-ui,system-ui);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3-fl-x,.r3-fl-go{min-height:44px;padding:0 20px;border-radius:999px;font:700 14px/1 var(--r3-ui,system-ui);cursor:pointer;border:1px solid #e8ce8a;background:#16100b;color:#F4EFE4}
+.r3-fl-go{background:#7B1FA2;border-color:#7B1FA2;width:100%}
+.r3-fl-body{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;scroll-snap-type:x mandatory}
+.r3-fl-pg{flex:0 0 100%;scroll-snap-align:center;overflow-y:auto;overscroll-behavior:contain;padding:0 12px;display:flex;justify-content:center;align-items:flex-start}
+.r3-fl-n{font:600 13px/1 var(--r3-ui,system-ui);color:#E8CE8A;margin-left:auto;margin-right:12px}
+.r3-fl-body img{display:block;width:100%;max-width:560px;height:auto;border-radius:10px}
+.r3-fl-foot{padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+
+.r3-fp-flip{position:absolute;right:-6px;top:-10px;z-index:2;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;color:#F4EFE4;-webkit-tap-highlight-color:transparent}
+.r3-fp-flip span{display:block;padding:4px 9px;border-radius:999px;background:#16100b;border:1px solid #e8ce8a;font:700 12px/1.1 var(--r3-ui,system-ui);box-shadow:0 3px 8px rgba(0,0,0,.45)}

@@ -1,0 +1,698 @@
+/* ============================================================
+   MUNCHOR r3 · THE NEIGHBORHOOD: skin on the shared Munchor system (sys.css + hood.css of the r3 mockups).
+   Tokens first, then the street, the sheets, the counter, options, booking, ComingSoon. Only active when r3.js sets html[data-r3].
+   Type: Cormorant Garamond (names, scores, titles; italic for names) + Instrument Sans (UI). Scale 11/13/15/17/22/30/40. Spacing 4/8.
+   ============================================================ */
+html[data-r3]{
+  --r3-bg:#F4EFE4;--r3-card:#FFFDF8;--r3-card2:#EEE6D4;--r3-ink:#1D1A16;--r3-mute:#6B6256;--r3-line:#E0D5C0;--r3-pi:#7B1FA2;--r3-ok:#2B7A4B;--r3-gold:#7A5C22;--r3-goldf:#D4B26A;
+  --r3-onp:#F4EFE4;--r3-mag:#E040C8;--r3-shadow:0 6px 18px rgba(60,40,10,.14);--r3-hd:rgba(24,16,8,.82);
+  --r3-ui:'Instrument Sans','Inter',system-ui,sans-serif;--r3-serif:'Cormorant Garamond',Georgia,serif;
+  --paper:var(--r3-bg);--paper2:var(--r3-card);--card:var(--r3-card);--ink:var(--r3-ink);--ink2:var(--r3-ink);--muted:var(--r3-mute);--line:var(--r3-line);--line2:var(--r3-line);
+  --gold:var(--r3-gold);--gold2:var(--r3-gold);--btn:var(--r3-pi);--btnInk:var(--r3-onp);--body:var(--r3-ui);
+}
+@media (prefers-color-scheme:dark){html[data-r3]{
+  --r3-bg:#0D0B0E;--r3-card:#17141B;--r3-card2:#221E27;--r3-ink:#F4EFE4;--r3-mute:#A59DAE;--r3-line:#2D2833;--r3-pi:#C96BE6;--r3-ok:#4FC48A;--r3-gold:#D4B26A;--r3-shadow:0 6px 18px rgba(0,0,0,.5);--r3-hd:rgba(10,8,6,.9);
+  --btnInk:#1D1A16;--r3-onp:#1D1A16;}}
+html[data-r3] body{font-family:var(--r3-ui)}
+html[data-r3] .sign{font-family:var(--r3-serif)}
+html[data-r3] .scr::before{opacity:0}
+/* buttons: one height (48), one radius (12), one primary (purple) */
+html[data-r3] .btn{height:48px;min-height:48px;border-radius:12px;font:600 15px var(--r3-ui);letter-spacing:0;text-transform:none;background:var(--r3-card2);color:var(--r3-ink);border:1px solid var(--r3-line);display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-shadow:none;transition:transform .12s ease-out}
+html[data-r3] .btn:active{transform:scale(.97)}
+html[data-r3] .btn.p,html[data-r3] .btn.split{background:var(--r3-pi);border-color:var(--r3-pi);color:var(--r3-onp)}
+@media (prefers-color-scheme:dark){html[data-r3] .btn.p,html[data-r3] .btn.split{color:#1D1A16}}
+html[data-r3] .btn.ghost{background:var(--r3-card2);color:var(--r3-ink);border-color:var(--r3-line)}
+html[data-r3] .btn[disabled]{opacity:.55}
+html[data-r3] .fh-chip{height:36px;border-radius:18px;font:500 13px var(--r3-ui);background:var(--r3-card);color:var(--r3-ink);border:1px solid var(--r3-line);position:relative}
+html[data-r3] .fh-chip.on{background:var(--r3-pi);border-color:var(--r3-pi);color:var(--r3-onp)}
+html[data-r3] .fh-chip::after,html[data-r3] .r3-chip::after{content:"";position:absolute;inset:-4px}
+/* the existing sheet, same skin */
+html[data-r3] .sheet{background:var(--r3-card);border-top:1px solid var(--r3-line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
+html[data-r3] .sheet .grab{width:40px;height:4px;background:var(--r3-line);margin:0 auto 12px}
+html[data-r3] .scrim{transition:opacity .45s cubic-bezier(.2,.8,.2,1)}
+html[data-r3] .scrim.r3-over{background:transparent}
+html[data-r3] .sheet{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- shared bits ---------- */
+.r3-eb{font:600 11px var(--r3-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--r3-gold)}
+.r3-h{font:italic 500 30px/1.05 var(--r3-serif);color:var(--r3-ink)}
+.r3-cn{font:600 22px/1.1 var(--r3-serif);color:var(--r3-ink)}
+.r3-p{font:400 15px/1.4 var(--r3-ui);color:var(--r3-ink);margin:8px 0 0}
+.r3-p.mute,.r3-sub{color:var(--r3-mute);font:400 13px/1.35 var(--r3-ui)}
+.r3-sub{margin-top:2px}
+.r3-sh{padding-bottom:4px}
+.r3-top{display:flex;align-items:flex-start;gap:12px}
+.r3-meta,.r3-meta2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.r3-btns{display:flex;gap:8px;margin-top:16px}.r3-btns .btn{flex:1}
+.r3-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font:600 12px var(--r3-ui);background:var(--r3-card2);color:var(--r3-ink);white-space:nowrap}
+.r3-pill.open{background:color-mix(in srgb,var(--r3-ok) 18%,transparent);color:var(--r3-ok)}
+.r3-pill.open::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--r3-ok)}
+.r3-pill.closed,.r3-pill.unc{color:var(--r3-mute)}
+.r3-pill.claimed{background:var(--r3-card2)}
+.r3-dist{font:400 13px var(--r3-ui);color:var(--r3-mute)}
+.r3-rv{font:400 13px var(--r3-ui);color:var(--r3-mute)}
+.r3-score{display:inline-flex;align-items:baseline;gap:3px;color:var(--r3-ink);flex:none}
+.r3-score b{font:600 40px/.9 var(--r3-serif);font-variant-numeric:lining-nums}.r3-score i{font:500 15px var(--r3-ui);font-style:normal;color:var(--r3-mute)}
+.r3-score.s b{font-size:26px}.r3-score.s i{font-size:12px}.r3-score.xs b{font-size:19px}.r3-score.xs i{font-size:11px}
+.r3-st{font:600 11px var(--r3-ui);color:var(--r3-mute)}.r3-st.open{color:var(--r3-ok)}.r3-st.u{display:none}
+/* ComingSoon: dashed 1px, small clock, plain line. The only "future" look. */
+.r3-soon{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:14px;border:1px dashed var(--r3-mute);background:transparent;color:var(--r3-mute);font:500 12px var(--r3-ui);position:relative}
+.r3-soon::after{content:"";position:absolute;inset:-8px -2px}
+.r3-soon .i{width:13px;height:13px}
+.r3-empty{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding:14px;border-radius:14px;border:1px dashed var(--r3-line);background:var(--r3-card2)}
+.r3-empty b{font:600 15px var(--r3-ui)}.r3-empty span{font:400 13px var(--r3-ui);color:var(--r3-mute)}
+.r3-clips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.r3-clip{aspect-ratio:1/1.05;border-radius:10px;position:relative;overflow:hidden;background:var(--r3-card2) center/cover}
+.r3-clip::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.85))}
+.r3-clip p{position:absolute;left:7px;bottom:5px;z-index:2;color:#fff}.r3-clip p b{font:600 17px var(--r3-serif)}
+.r3-clip i{position:absolute;right:6px;top:6px;z-index:2;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff}
+.r3-link{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-top:8px;background:none;border:0;font:600 15px var(--r3-ui);color:var(--r3-pi)}
+.r3-seg{display:flex;background:var(--r3-card2);border-radius:12px;padding:3px;border:1px solid var(--r3-line);margin-bottom:14px}
+.r3-seg button{flex:1;height:34px;border:0;background:transparent;border-radius:9px;font:600 13px var(--r3-ui);color:var(--r3-mute);position:relative}
+.r3-seg button.on{background:var(--r3-card);color:var(--r3-ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.r3-seg button::after{content:"";position:absolute;inset:-5px 0}
+.r3-seg.s2{display:inline-flex;margin:0;width:auto}.r3-seg.s2 button{padding:0 16px;flex:none}
+.r3-view{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.r3-steps{list-style:none;margin:14px 0 0}
+.r3-steps li{display:flex;gap:12px;align-items:flex-start;margin:10px 0}.r3-steps i{width:26px;height:26px;border-radius:50%;background:var(--r3-pi);color:var(--r3-onp);display:grid;place-items:center;font:600 13px var(--r3-ui);font-style:normal;flex:none}
+@media (prefers-color-scheme:dark){.r3-steps i{color:#1D1A16}}
+.r3-steps b{display:block;font:600 15px var(--r3-ui)}.r3-steps span{font:400 13px var(--r3-ui);color:var(--r3-mute)}
+.r3-apps{display:grid;gap:8px;margin-top:14px}
+.r3-app{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:12px;border:1px solid var(--r3-line);background:var(--r3-card2);text-decoration:none;color:var(--r3-ink);flex-wrap:wrap}
+.r3-app b{font:600 15px var(--r3-ui);flex:1}.r3-app span{font:400 12px var(--r3-ui);color:var(--r3-mute);flex-basis:100%;order:3;margin-top:-6px}.r3-app em{font:600 11px var(--r3-ui);font-style:normal;color:var(--r3-pi)}
+.r3-app.cur{border-color:var(--r3-pi)}
+button.r3-app{width:100%;text-align:left;font:inherit;cursor:pointer}
+
+/* ---------- the street (h1 hall, h5 rows) ---------- */
+.r3-street{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#120E0A;color:#F4EFE4;isolation:isolate}
+.r3-ov{position:absolute;top:0;left:0;right:0;z-index:25}   /* header + strip: one block, the strip simply follows the chips */
+.r3-hd{position:relative;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,var(--r3-hd) 0,var(--r3-hd) 66%,transparent)}
+.r3-l1{display:flex;align-items:center;gap:6px;height:38px}
+.r3-lock{display:flex;align-items:center;gap:7px;color:#E7A8FA;text-decoration:none}.r3-lock .i{width:26px;height:26px}.r3-lock b{font:italic 600 21px var(--r3-serif);letter-spacing:.04em;color:#E7A8FA}
+.r3-ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(212,178,106,.6);background:rgba(0,0,0,.35);color:#F4EFE4;position:relative}
+.r3-ib .i{width:20px;height:20px}.r3-ib::after{content:"";position:absolute;inset:-3px}
+.r3-ib .n{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;border-radius:9px;background:var(--r3-mag);color:#fff;font:700 10px var(--r3-ui);display:grid;place-items:center;border:2px solid #120E0A;padding:0 3px}
+.r3-city{display:flex;align-items:center;gap:4px;margin-top:6px;background:none;border:0;padding:0;font:600 11px var(--r3-ui);letter-spacing:.16em;text-transform:uppercase;color:#D4B26A;min-height:22px}
+.r3-city .i{width:12px;height:12px}
+.r3-chips{display:flex;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+.r3-chip{flex:none;height:32px;padding:0 12px;border-radius:16px;display:inline-flex;align-items:center;font:500 12px var(--r3-ui);background:rgba(0,0,0,.4);color:#EDE3D0;border:1px solid rgba(212,178,106,.45);text-decoration:none;position:relative}
+.r3-chip.on{background:var(--r3-pi);border-color:var(--r3-pi);color:var(--r3-onp)}
+.r3-chip.ext{gap:5px}.r3-chip.ext .i{width:11px;height:11px;opacity:.8}
+.r3-strip{position:relative;margin-top:-6px;padding:6px 16px 8px;background:linear-gradient(180deg,rgba(10,8,6,.62),rgba(10,8,6,0))}
+.r3-lab{font:600 11px var(--r3-ui);letter-spacing:.14em;text-transform:uppercase;color:#D4B26A;margin-bottom:6px;display:flex;align-items:flex-start;gap:6px}
+.r3-lt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.r3-lab::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#4FC48A;margin-top:.32em}.r3-lab.off::before{background:#8a8076}.r3-lab u{text-decoration:none;color:#a99b82;text-transform:none;letter-spacing:0;font-weight:500}
+.r3-cs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+.r3-oc{display:flex;align-items:center;gap:6px;background:rgba(18,14,10,.82);border:1px solid rgba(212,178,106,.5);color:#F4EFE4;border-radius:20px;padding:3px 12px 3px 3px;font:600 12px var(--r3-ui);white-space:nowrap;flex:none;position:relative}
+.r3-oc small{font:500 11px var(--r3-ui);color:#D4B26A}.r3-oc.sk{width:120px;height:32px;opacity:.5}
+.r3-oc{max-width:min(300px,calc(100vw - 56px));box-sizing:border-box}   /* a long name + city is cut with an ellipsis (the city first), never a pill wider than the screen */
+.r3-oc b,.r3-oc small{min-width:0;overflow:hidden;text-overflow:ellipsis}.r3-oc b{flex:0 1 auto}.r3-oc small{flex:0 4 auto}
+/* See all: the strip scrolls, so one tap lists every open kitchen (44px target through the ::after) */
+.r3-all{margin-left:auto;flex:none;white-space:nowrap;position:relative;background:none;border:0;padding:0 2px;font:600 12px var(--r3-ui);letter-spacing:.04em;text-transform:none;color:#F4EFE4;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(212,178,106,.7);pointer-events:auto}
+.r3-all::after{content:"";position:absolute;inset:-14px -10px}
+.r3-ol{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.r3-or{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 12px 6px 6px;border-radius:14px;border:1px solid var(--r3-line);background:var(--r3-card2);color:var(--r3-ink);text-align:left;width:100%;font:inherit}
+.r3-or .grow{min-width:0}.r3-or b{display:block;font:600 15px var(--r3-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3-or small{display:block;font:400 12px var(--r3-ui);color:var(--r3-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3-or em{font:600 13px var(--r3-ui);font-style:normal;color:var(--r3-pi);flex:none}
+.r3-or{box-sizing:border-box;cursor:pointer}
+.r3-or .r3-ori{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--r3-card);border:1px solid var(--r3-line);font:600 14px var(--r3-ui);color:var(--r3-ink)}.r3-or .r3-ori img{width:100%;height:100%;object-fit:cover;display:block}
+.r3-or:active{transform:scale(.985)}
+.r3-oc .r3-oci,.r3-oc .fh-pic{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;display:block}.r3-oc .fh-pic img{width:100%;height:100%;object-fit:cover}
+.r3-oc .fh-pic.word b{font-size:8px}
+.r3-stage{position:absolute;inset:0;z-index:1;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s ease-out;transform-origin:var(--ox,50%) var(--oy,50%)}
+.r3-hint{position:absolute;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));z-index:12;text-align:center;font:600 10px var(--r3-ui);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,235,200,.88);pointer-events:none}
+/* hall: the rendered diorama, sized to the screen, the lineup on the left walks past as you swipe; the empty marble floor under it holds the card */
+.r3-street.hall .fh-hero{position:absolute;inset:0;margin:0;aspect-ratio:auto;height:auto;background:#120E0A}
+.r3-street.hall .fh-hero::before{content:"";position:absolute;inset:-40px;background:var(--bgimg,none) 50% 60%/cover;filter:blur(30px) saturate(1.05) brightness(.7)}
+.r3-street.hall .fh-hero::after{background:linear-gradient(180deg,rgba(18,14,10,.7) 0,transparent 24%,transparent 62%,rgba(18,14,10,.8) 100%);pointer-events:none}
+.r3-street.hall .fh-hero img.frames,.r3-street.hall .fh-htags{position:absolute;top:var(--r3-ovh,140px);left:0;height:min(calc(100% - var(--r3-ovh,140px) - 160px),560px);width:auto;aspect-ratio:1000/640;max-width:none;transform:translateX(-3%)}
+.r3-street.hall .fh-hero img.frames{object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 86%,transparent 100%)}
+.r3-street.hall .fh-hero .hint{display:none}
+/* tags: photo + name + one number or the open state */
+.r3-tag{position:absolute;z-index:12;display:flex;align-items:center;gap:8px;background:var(--r3-card);border:1.5px solid var(--r3-goldf);border-radius:16px;padding:5px 12px 5px 5px;box-shadow:0 6px 16px rgba(0,0,0,.45);color:var(--r3-ink);transform:translate(-50%,-100%) scale(var(--s,1));transform-origin:50% 100%;transition:transform .12s ease-out,opacity .3s ease-out,box-shadow .3s;min-height:48px;cursor:pointer}
+.r3-tag.far{padding:3px;border-radius:50%;min-height:0}
+.r3-tag i{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--r3-card2);font:600 12px var(--r3-ui);font-style:normal}.r3-tag i img{width:100%;height:100%;object-fit:cover}
+.r3-tag.far i{width:22px;height:22px}
+.r3-tn b{display:block;font:600 14px/1.15 var(--r3-ui);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.r3-tn em{display:flex;align-items:baseline;gap:6px;font-style:normal;margin-top:1px}
+.r3-tag.off{background:var(--r3-card2);color:var(--r3-mute);border-color:var(--r3-line)}.r3-tag.off i{filter:grayscale(1)}
+.r3-tag:active{transform:translate(-50%,-100%) scale(calc(var(--s,1)*.96));transition-duration:.12s}
+.r3-tag::after{content:"";position:absolute;inset:-6px}
+.r3-street[data-push="2"] .r3-stage{transform:scale(1.22);filter:brightness(1.05)}
+.r3-street[data-push="2"] .r3-tag:not(.t1),.r3-street[data-push="2"] .r3-card,.r3-street[data-push="2"] .r3-strip{opacity:.5}   /* the card now rests at peek over a live scene: dim, do not erase */
+.r3-street .r3-tag.t1{transform:translate(-50%,calc(-100% - 6px)) scale(calc(var(--s,1)*1.06));box-shadow:0 18px 30px rgba(0,0,0,.55)}
+/* phones: a compact tag (logo over a two-line name, open dot) so 3-4 open kitchens sit on the wall at once */
+@media (max-width:699px){
+  .r3-tag:not(.far){flex-direction:column;gap:3px;width:84px;min-height:44px;padding:6px 5px 5px;border-radius:14px;text-align:center;transform:translate(-50%,-100%) scale(max(var(--s,1),.9))}
+  .r3-tag:not(.far) i{width:36px;height:36px;position:relative;overflow:visible}.r3-tag:not(.far) i img{border-radius:50%}
+  .r3-tag:not(.far):not(.off) i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--r3-ok);border:2px solid var(--r3-card)}
+  .r3-tag:not(.far) .r3-tn{min-width:0;width:100%}
+  .r3-tag:not(.far) .r3-tn b{max-width:none;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 11px/1.15 var(--r3-ui)}
+  .r3-tag:not(.far) .r3-tn em{display:none}
+  .r3-street .r3-tag.t1:not(.far){transform:translate(-50%,calc(-100% - 6px)) scale(calc(max(var(--s,1),.9)*1.06))}
+  .r3-tag:not(.far):active{transform:translate(-50%,-100%) scale(calc(max(var(--s,1),.9)*.96))}
+}
+.r3-street .r3-card,.r3-street .r3-strip{transition:opacity .3s ease-out}
+/* rows (restaurants / trucks): FULL-BLEED street (K 9423: "like you're actually walking down the block"). Every storefront is as wide as the screen, no card,
+   no radius, no gaps; neighbours butt edge to edge (K 9445: no overlap, no feather, no dissolve: "bleeding over... tacky") with a hard 3px building joint + its shade between them, and the swipe snaps from one building to the next.
+   The 3:4 render (and the sign overlay pinned to it) keeps its true shape, bottom-aligned; the rest of the bay is the same render blurred, so sky and pavement carry on
+   edge to edge. --o (set in r3.js, -1..1) shifts each facade a few px against the swipe: the one depth cue, off under reduced motion. */
+.r3-street.row .r3-stage{top:0;display:block;padding-top:0;background:#120E0A}
+.r3-street.row .stroll{margin:0;width:100%;height:100%}
+.r3-street.row .stroll .dir,.r3-street.row .stroll .you,.r3-street.row .fh-plate{display:none}
+.r3-street.row .track{height:100%;border-block:0;background:#120E0A;align-items:stretch}
+.r3-street.row .bay{width:var(--bw,min(100cqw,560px));height:100%;aspect-ratio:auto;margin:0;border-radius:0;border:0;background:#120E0A;scroll-snap-stop:always;--sl:linear-gradient(90deg,#0a0705 0 3px,rgba(10,7,5,.5) 3px,rgba(10,7,5,0));--sr:linear-gradient(270deg,#0a0705 0 3px,rgba(10,7,5,.5) 3px,rgba(10,7,5,0))}
+.r3-street.row .bay:first-child{--sl:linear-gradient(transparent,transparent)}
+.r3-street.row .bay:last-child{--sr:linear-gradient(transparent,transparent)}
+.r3-street.row .bay::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--sl) left/26px 100% no-repeat,var(--sr) right/26px 100% no-repeat}   /* the joint between two buildings: a hard 3px wall edge + the shade it throws on the facade */
+.r3-street.row .bay::before{content:none}   /* the blurred backdrop is one big composited layer per stall: only the front stall and its neighbours (.nr, r3.js walkTheBlock) get one */
+.r3-street.row .bay.nr::before{content:"";position:absolute;inset:-40px;background:var(--bgimg,none) 50% 100%/cover;filter:blur(28px) saturate(1.1) brightness(.82);transform:translateZ(0)}
+.r3-street.row .bay .shotwrap{inset:auto 0 var(--r3-sb) 0;aspect-ratio:3/4;transform:translateX(calc(var(--o,0)*7px)) scale(calc(var(--r3-z,1.06)*var(--r3-fit,1)));transform-origin:50% 100%}   /* --r3-fit (r3.js r3Clear, 0.5..1): shrinks the storefront about its bottom edge so its top starts below the header + chips + strip at any phone height or text size. NO will-change here (K tg 11263, 11-29): on Android Chrome the promoted layer of a stall that arrives from the left after a swipe back keeps its left raster tile (512 device px = ~47% of the phone) unpainted, so the blurred backdrop shows through as a smear with a dead-straight edge. Proven on the Fold7: will-change off = 0 of 24 swipes, on = 4 of 24 */
+.r3-street.row .bay img.bg{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}   /* the sky melts into its own blur: no crisp top edge */
+.r3-street.row .r3-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(transparent,rgba(12,9,6,.78));pointer-events:none;z-index:3}
+.r3-street.row .track::before,.r3-street.row .track::after{content:none}
+.r3-street.hall.row .bay.seat{display:none}   /* the hall walk: every swipe lands on a real stall, no empty bench between them */
+.r3-street .r3-hint{text-shadow:0 1px 6px rgba(0,0,0,.85)}
+/* the card: what is in front of you, one primary action */
+#r3card{position:absolute;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:22}
+.r3-card{display:flex;align-items:center;gap:12px;background:var(--r3-card);border:1px solid var(--r3-line);border-radius:18px;padding:10px;box-shadow:var(--r3-shadow);color:var(--r3-ink)}
+.r3-card .fh-pic{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;display:block}.r3-card .fh-pic img{width:100%;height:100%;object-fit:cover}
+.r3-card .fh-pic.word,.r3-oc .fh-pic.word{display:grid;place-items:center}   /* the wordmark sits in the middle of its tile (it was stuck to the top-left of a dark square) */
+.r3-card .fh-pic.word b{font-size:13px;line-height:1.05}
+.r3-cl{display:flex;align-items:baseline;gap:8px;margin-top:2px;flex-wrap:wrap}.r3-sub{display:block}
+.r3-go{flex:none;width:104px;height:44px;min-height:44px;font-size:14px}
+.r3-card .r3-cn{font-size:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* below the street: the old title, how-it-works and filters keep working */
+.r3-below{padding-top:20px}
+.r3-below .fh-hero{display:none}
+/* ---------- inside a stall (h3) ---------- */
+.r3-in .inside{position:relative}
+.r3-in .inside-sign{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.r3-youre{font:600 11px var(--r3-ui)!important;letter-spacing:.16em;text-transform:uppercase;color:#D4B26A!important}
+.r3-in .inside-sign .sign{font-style:italic;font-weight:500;font-size:30px}
+.r3-dishwrap{position:absolute;left:0;right:0;bottom:14px;z-index:6;display:flex;justify-content:center;pointer-events:none}
+.r3-dish{width:132px;height:132px;border-radius:50%;border:5px solid #fff;overflow:hidden;box-shadow:0 18px 30px rgba(0,0,0,.45);background:var(--r3-card2);display:block}.r3-dish img,.r3-dish .fh-pic{width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
+.r3-ptag{position:absolute;left:12px;bottom:60px;background:var(--r3-card);border:1.5px solid var(--r3-goldf);border-radius:14px;padding:6px 12px;color:var(--r3-ink);box-shadow:0 6px 14px rgba(0,0,0,.4);font:600 13px var(--r3-ui)}
+.r3-oncounter{margin:70px 0 14px;padding:16px;border-radius:18px;background:var(--r3-card);border:1px solid var(--r3-line);box-shadow:var(--r3-shadow)}
+.r3-price{font:600 30px var(--r3-serif);color:var(--r3-ink)}
+.r3-host{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin:0 0 14px;border-radius:14px;border:1px solid var(--r3-line);background:var(--r3-card);color:var(--r3-ink);text-align:left}
+.r3-host b{display:block;font:italic 600 20px var(--r3-serif)}.r3-host small{font:400 12px var(--r3-ui);color:var(--r3-mute)}
+.r3-hs{width:40px;height:40px;border-radius:50%;background:var(--r3-pi);color:var(--r3-onp);display:grid;place-items:center;flex:none}.r3-hs .i{width:20px;height:20px}
+.r3-in .r3-view{margin:0 0 14px}
+.r3-regular .inside{height:auto;min-height:0}.r3-regular .inside>img{display:none}.r3-regular .inside-top{position:relative}.r3-regular .r3-dishwrap,.r3-regular .r3-ptag{display:none}.r3-regular .r3-oncounter{margin-top:10px}
+/* ---------- make it mine (h4) ---------- */
+.r3-opts{padding-bottom:4px}
+.r3-ohd{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.r3-oimg{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;border:3px solid var(--r3-card2);display:block}.r3-oimg img{width:100%;height:100%;object-fit:cover}
+.r3-og{border:0;margin-top:16px;min-width:0}
+.r3-og legend{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;font:600 11px var(--r3-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--r3-mute);margin-bottom:8px}
+.r3-og legend span{letter-spacing:0;text-transform:none;font-weight:400}
+.r3-cards{display:grid;gap:8px}.r3-chipsrow{display:flex;gap:8px;flex-wrap:wrap}
+.r3-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 14px;border:1.5px solid var(--r3-line);border-radius:12px;background:var(--r3-card);font:500 15px var(--r3-ui);color:var(--r3-ink);text-align:left;position:relative}
+.r3-opt b{font-weight:600}
+.r3-opt.on{border-color:var(--r3-pi);background:color-mix(in srgb,var(--r3-pi) 8%,var(--r3-card))}
+.r3-opt.chip{min-height:44px;border-radius:22px;padding:0 18px}.r3-opt.chip.on{background:var(--r3-pi);color:var(--r3-onp)}
+.r3-opt[disabled]{opacity:.45}
+.r3-obar{margin-top:18px;padding-top:12px;border-top:1px solid var(--r3-line)}
+.r3-orow{display:flex;justify-content:space-between;gap:8px;font:400 13px var(--r3-ui);color:var(--r3-mute);margin-bottom:10px}.r3-orow b{font:600 15px var(--r3-ui);color:var(--r3-ink);white-space:nowrap}
+/* ---------- booking (h7) ---------- */
+.r3-stp{display:flex;align-items:center;gap:6px;margin:12px 0 14px}
+.r3-sp{display:flex;align-items:center;gap:6px;background:none;border:0;font:600 12px var(--r3-ui);color:var(--r3-mute);min-height:44px;padding:0}.r3-sp i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--r3-card2);font-style:normal}
+.r3-sp.on{color:var(--r3-ink)}.r3-sp.on i{background:var(--r3-pi);color:var(--r3-onp)}.r3-sp.done i{background:var(--r3-ok);color:#fff}.r3-sp i .i{width:12px;height:12px;stroke-width:3}
+.r3-stp u{flex:1;height:1px;background:var(--r3-line)}
+.r3-lbl{font:600 11px var(--r3-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--r3-mute);margin:6px 0 8px}
+.r3-party{display:flex;gap:8px;margin-bottom:16px}.r3-pc{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--r3-line);background:var(--r3-card);font:600 16px var(--r3-ui);color:var(--r3-ink)}
+.r3-pc.on,.r3-dc.on,.r3-tc.on{background:var(--r3-pi);border-color:var(--r3-pi);color:var(--r3-onp)}
+.r3-days{display:flex;gap:8px;margin-bottom:12px}.r3-dc{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--r3-line);background:var(--r3-card);font:600 14px var(--r3-ui);color:var(--r3-ink)}
+.r3-times{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+.r3-tc{height:54px;border-radius:12px;border:1.5px solid var(--r3-line);background:var(--r3-card);font:600 16px/1.1 var(--r3-serif);color:var(--r3-ink);display:flex;flex-direction:column;align-items:center;justify-content:center}.r3-tc small{font:500 10px var(--r3-ui)}
+.r3-sum{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--r3-card2);margin-bottom:6px}.r3-sum b{font:italic 600 22px var(--r3-serif)}.r3-sum span{font:500 15px var(--r3-ui)}
+.r3-bk .btn{width:100%;margin-top:8px}
+.r3-soonbtn{border:1px dashed var(--r3-mute);background:transparent;color:var(--r3-ink)}
+/* ---------- preview notice + checkout-off note ---------- */
+.r3-notice{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:95;display:flex;gap:10px;align-items:flex-start;padding:10px 8px 10px 12px;border-radius:14px;background:var(--r3-card);border:1px solid var(--r3-goldf);box-shadow:var(--r3-shadow);color:var(--r3-ink)}
+.r3-notice p{font:400 13px/1.35 var(--r3-ui);flex:1}.r3-notice button{width:44px;height:44px;margin:-8px -2px -8px 0;background:none;border:0;color:var(--r3-mute);flex:none}
+.r3-offnote{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--r3-mute);font:400 13px/1.35 var(--r3-ui);color:var(--r3-ink)}
+.r3-off{opacity:.7}
+@media (prefers-reduced-motion:reduce){.r3-stage,.r3-tag,.r3-street .r3-card,html[data-r3] .btn,html[data-r3] .sheet,html[data-r3] .scrim{transition:none}}
+@media (min-width:700px){#r3card{left:50%;right:auto;width:420px;margin-left:-210px}.r3-street.hall .fh-hero img.frames,.r3-street.hall .fh-htags{left:50%;margin-left:-450px;height:min(62%,640px)}}
+/* overlays never swallow taps meant for the street underneath */
+.r3-ov,.r3-strip,.r3-hd{pointer-events:none}.r3-strip .r3-cs,.r3-hd .r3-l1,.r3-hd .r3-city,.r3-hd .r3-chips,.r3-hd .r3-loc{pointer-events:auto}
+
+/* street screens carry the bag in the header; the old bottom bar would sit on the card */
+.scr:has(.r3-street) .actionbar{display:none}
+/* stall page: the name plate moves to the top like the mockup (YOU'RE INSIDE / name) */
+.r3-in .inside-sign{left:16px;right:16px;top:calc(64px + env(safe-area-inset-top));bottom:auto;background:none;border:0;box-shadow:none;padding:0;max-width:none}
+.r3-in .inside-sign .sign{color:#F4EFE4;text-shadow:0 2px 14px rgba(0,0,0,.7)}.r3-in .inside::before{content:"";position:absolute;inset:0 0 auto 0;height:190px;background:linear-gradient(rgba(10,8,6,.72),transparent);z-index:1;pointer-events:none}.r3-in .inside-sign>small:not(.r3-youre){display:none}
+.r3-in .px.rise{padding-top:14px}.r3-in .r3-oncounter{margin-top:0}.r3-in .r3-view{margin-top:0}
+.r3-regular .px.rise{padding-top:10px}
+.r3-ptag{bottom:34px;left:14px}
+
+.r3-unc{margin:0 0 14px;padding:16px;border-radius:18px;background:var(--r3-card);border:1px solid var(--r3-line);box-shadow:var(--r3-shadow)}
+.r3-in.r3-uncv .fh-book,.r3-in.r3-uncv .fh-badges,.r3-in.r3-uncv .facts,.r3-in.r3-uncv .fh-cook,.r3-in.r3-uncv .fh-story,.r3-in.r3-uncv .r3-host{display:none}
+
+/* ============================================================
+   DETAIL SHEETS (r3-sheet.js): every detail card is one draggable bottom sheet over the live scene.
+   Snap points peek / half / full.
+   ============================================================ */
+html.r3-sheet-full .scroll{overflow:hidden}
+/* the street's card sheet: the scene above stays alive, only the sheet takes touches */
+html[data-r3] .scrim.r3-dm{background:transparent;pointer-events:none}
+html[data-r3] .scrim.r3-dm .sheet{pointer-events:auto}
+html[data-r3] .sheet.r3-d{position:absolute;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:none;padding:0;overflow:hidden;transition:none}
+.r3-sc{display:flex;flex-direction:column;background:var(--r3-card);border-top:1px solid var(--r3-line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.22);transform:translateY(var(--r3-ty,100%));will-change:transform;touch-action:none;overscroll-behavior:contain;overflow:hidden}
+html[data-r3] .sheet.r3-d{transform:translateY(var(--r3-ty,100%))}
+html[data-r3] .sheet.r3-d.r3-anim,.r3-sc.r3-anim{transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.r3-sc.r3-drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.r3-sc .r3-fw{flex:1;min-height:0;padding:0 16px calc(24px + env(safe-area-inset-bottom) + var(--r3-bar,0px));overflow:hidden;position:relative}
+.r3-sc.is-full{touch-action:auto}
+.r3-sc.is-full .r3-fw{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.r3-sc.is-full .r3-grabrow,.r3-sc.is-full .r3-top{touch-action:none}
+.r3-grabrow{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 6px 0 8px;cursor:grab}
+.r3-grab{position:absolute;left:50%;top:0;width:112px;height:44px;margin-left:-56px;background:none;border:0;padding:0;display:grid;place-items:center;border-radius:12px}
+.r3-grab i{display:block;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--r3-mute) 55%,transparent);transition:width .2s ease,background .2s ease}
+.r3-grab:active i,.r3-sc.r3-drag .r3-grab i{width:52px;background:var(--r3-mute)}
+.r3-grab:focus-visible,.r3-nav:focus-visible,.r3-x:focus-visible{outline:2px solid var(--r3-pi);outline-offset:-3px}
+.r3-pager{display:flex;position:relative;z-index:1}.r3-pager[hidden]{display:none}
+.r3-nav,.r3-x{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--r3-mute);position:relative;z-index:1;padding:0}
+.r3-nav .i,.r3-x .i{width:20px;height:20px}
+.r3-nav[disabled]{opacity:.28}
+.r3-min{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--r3-mute);position:relative;z-index:1;padding:0}
+.r3-min .i{width:20px;height:20px}
+.r3-min:focus-visible{outline:2px solid var(--r3-pi);outline-offset:-3px}
+/* minimized: only the slim handle shows so the whole scene is in view; tap it (or drag up) to bring the card back */
+.r3-sc.is-min .r3-pager,.r3-sc.is-min .r3-rt{visibility:hidden}
+.r3-sc.is-min .r3-grabrow{cursor:pointer}
+.r3-sc.is-min .r3-grab i{width:48px;background:var(--r3-mute)}
+.r3-rt{display:flex;align-items:center;position:relative;z-index:1;margin-left:auto}
+.r3-pos{font:600 11px var(--r3-ui);letter-spacing:.08em;color:var(--r3-mute);margin-right:4px;font-variant-numeric:tabular-nums}
+.r3-sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the stall page: the 3D store fills the screen, the card under it is the sheet (peek = name, score, the counter card's button) */
+.r3-pg .scroll{overflow:hidden;padding-bottom:0}
+.r3-pg .inside{position:absolute;inset:0;height:auto;max-height:none}
+.r3-pg .inside::after{display:none}
+.r3-psheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;z-index:30;padding:0}
+.r3-psheet .r3-h{font-size:26px}
+.r3-psheet .r3-pghd{padding-top:2px}
+.r3-psheet .r3-oncounter{margin:4px 0 12px;padding:12px 0 0;border:0;border-top:1px solid var(--r3-line);border-radius:0;box-shadow:none;background:none}
+.r3-psheet .r3-unc{margin:0;padding:0;border:0;box-shadow:none;background:none}
+.r3-psheet .r3-host{margin-bottom:12px}
+.r3-psheet .r3-view{margin:0 0 14px}
+.r3-pg .r3-dishwrap{bottom:calc(var(--r3-vis,280px) + 14px);transition:bottom .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease;z-index:3}
+.r3-pg.r3-dragging .r3-dishwrap{transition:opacity .2s ease}
+.r3-pg.r3-hi .r3-dishwrap{opacity:0}
+@media (prefers-reduced-motion:reduce){.r3-pg .r3-dishwrap,.r3-grab i{transition:none}.r3-sc.r3-anim,html[data-r3] .sheet.r3-d.r3-anim{transition:none}}
+.r3-sh .r3-peekend+*{margin-top:24px}
+.r3-psheet .r3-oncounter{margin-bottom:24px}
+
+/* hideBlankScenes: a street with nothing left to show (the stage behind it is always the dark street) */
+.r3-repaint{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:46vh;padding:24px 28px;text-align:center;color:#F4EFE4}
+.r3-repaint .r3-eb{color:#D4B26A}
+.r3-repaint .r3-cn{font:600 30px/1.1 var(--r3-serif);color:#F4EFE4}
+.r3-repaint p{margin:0 0 8px;opacity:.85;max-width:30ch;font:400 15px/1.4 var(--r3-ui)}
+.r3-repaint .btn{width:auto;padding:0 22px}
+
+/* ---------- Shop Row (r3.js RetailLane / RetailRoom): the same full-bleed street as Restaurant Row, then the shop's one room. Stage is night in both schemes like the other rows;
+   card, sheets and bars follow the scheme (this replaces the all-dark Retail Lane page, which stayed dark in light mode). No cart or order control anywhere. ---------- */
+.r3-sr,.r3-room{width:100%;flex:none}
+.r3-sr{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#120E0A;color:#F4EFE4;isolation:isolate}
+.r3-srstage{position:absolute;inset:0;z-index:1;transition:transform .64s cubic-bezier(.4,0,.2,1),opacity .64s ease-in}
+.r3-srstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(transparent,rgba(12,9,6,.78));pointer-events:none;z-index:3}
+.r3-srtrack{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;outline:none}
+.r3-srtrack::-webkit-scrollbar{display:none}
+.r3-srbay{position:relative;flex:none;width:var(--bw,min(100%,560px));height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;background:#120E0A;
+  --sl:linear-gradient(90deg,#0a0705 0 3px,rgba(10,7,5,.5) 3px,rgba(10,7,5,0));--sr:linear-gradient(270deg,#0a0705 0 3px,rgba(10,7,5,.5) 3px,rgba(10,7,5,0))}
+.r3-srbay:first-child{--sl:linear-gradient(transparent,transparent)}.r3-srbay:last-child{--sr:linear-gradient(transparent,transparent)}
+.r3-srbay::before{content:"";position:absolute;inset:-40px;background:var(--bgimg,linear-gradient(160deg,var(--b,#4a3a22),#120E0A)) 50% 100%/cover;filter:blur(28px) saturate(1.1) brightness(.82);transform:translateZ(0)}
+.r3-srbay::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--sl) left/26px 100% no-repeat,var(--sr) right/26px 100% no-repeat}
+.r3-srfront{position:absolute;z-index:1;left:0;right:0;bottom:clamp(72px,calc(env(safe-area-inset-bottom) + 92px),116px);aspect-ratio:3/4;padding:0;border:0;background:none;display:block;cursor:pointer;
+  transform:translateX(calc(var(--o,0)*7px)) scale(1.06);transform-origin:50% 100%;will-change:transform;-webkit-tap-highlight-color:transparent}
+.r3-srfront img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%);transition:transform .64s cubic-bezier(.4,0,.2,1)}
+.r3-srmark{display:grid;place-items:center;width:100%;height:100%;color:#fff;font:italic 600 84px var(--r3-serif)}
+.r3-srfront:focus-visible{outline:3px solid var(--r3-goldf);outline-offset:-3px}
+.r3-sr.walking .r3-srstage{opacity:0}.r3-sr.walking .r3-srbay:not(.vac) .r3-srfront img{transform:scale(2.5)}
+.r3-sr.walking .r3-srhint,.r3-sr.walking #r3srcard{opacity:0;transition:opacity .3s ease-out}
+.r3-srwalkv{position:fixed;inset:0;z-index:100;background:#120E0A;transition:opacity .5s ease-out;display:grid;place-items:center}.r3-srwalkv.out{opacity:0;pointer-events:none}
+.r3-srwalkv video{width:100%;height:100%;object-fit:cover;display:block}
+.r3-srwalkv span{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font:600 10px var(--r3-ui);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,235,200,.8);text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.r3-srhint{position:absolute;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));z-index:12;text-align:center;font:600 11px var(--r3-ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,235,200,.88);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+#r3srcard{position:absolute;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:22}
+.r3-srcard{display:flex;align-items:center;gap:12px;background:var(--r3-card);border:1px solid var(--r3-line);border-radius:18px;padding:12px 12px 12px 16px;box-shadow:var(--r3-shadow);color:var(--r3-ink)}
+.r3-srcard .r3-cn{font:600 22px/1.1 var(--r3-serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r3-srcard .grow{min-width:0}.r3-srcard .r3-cn{white-space:normal;overflow-wrap:break-word}
+.r3-srcard .r3-eb{font-size:10px}
+.r3-srcard .r3-go{width:112px}
+.scr:has(.r3-sr) .actionbar,.scr:has(.r3-room) .actionbar{display:none}
+/* inside: one wide render you drag across; the header is a slim bar, not the row chips */
+.r3-room{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#120E0A;color:#F4EFE4;isolation:isolate;animation:r3-roomin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes r3-roomin{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:none}}
+.r3-roomscroll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;outline:none;cursor:grab}
+.r3-roomscroll::-webkit-scrollbar{display:none}
+.r3-roomimg{position:relative;height:100%;width:calc(100svh*var(--ar));min-width:100%;flex:none}
+.r3-roomimg>img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.r3-roomtop{position:absolute;top:0;left:0;right:0;z-index:25;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 12px 28px;background:linear-gradient(180deg,rgba(14,10,6,.86),rgba(14,10,6,0))}
+.r3-rback,.r3-rall{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px 0 10px;border-radius:20px;border:1px solid rgba(255,235,200,.28);background:rgba(14,10,6,.78);color:#F4EFE4;font:600 14px var(--r3-ui);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:relative}
+.r3-rall{padding:0 14px}
+.r3-rback::after,.r3-rall::after{content:"";position:absolute;inset:-4px}
+.r3-rback svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+/* a piece: a gold ring on its print. 44px to tap, a 14px mark to see */
+.r3-pd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;z-index:3;-webkit-tap-highlight-color:transparent}
+.r3-pd i{position:absolute;left:17px;top:17px;width:10px;height:10px;border-radius:50%;background:#E3BF72;box-shadow:0 0 0 2px rgba(20,14,8,.7),0 2px 8px rgba(0,0,0,.5)}
+.r3-pd i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid #E3BF72;opacity:.8;animation:r3-ping 2.4s ease-out infinite}
+@keyframes r3-ping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.r3-pd:active i{transform:scale(.88)}.r3-pd:focus-visible{outline:3px solid #E3BF72;border-radius:50%}
+.r3-roomhint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(124px + env(safe-area-inset-bottom));z-index:12;white-space:nowrap;padding:7px 14px;border-radius:16px;background:rgba(14,10,6,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:600 11px var(--r3-ui);letter-spacing:.14em;text-transform:uppercase;color:#F6E9CE;pointer-events:none;transition:opacity .4s}
+.r3-roomhint.gone{opacity:0}
+.r3-roombar{position:absolute;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:22;display:flex;align-items:center;gap:12px;background:var(--r3-card);border:1px solid var(--r3-line);border-radius:18px;padding:12px 14px 12px 16px;box-shadow:var(--r3-shadow);color:var(--r3-ink)}
+.r3-roombar .r3-cn{font:600 22px/1.1 var(--r3-serif)}
+/* the piece sheet: the real photo, the real price, one way out to the shop's own site */
+.r3-piece .r3-pimgw{display:grid;place-items:center;margin:0 -16px 14px;background:var(--r3-card2);max-height:46svh;overflow:hidden}
+.r3-piece .r3-pimg{display:block;max-width:100%;max-height:46svh;width:auto;height:auto;object-fit:contain}
+.r3-piece .r3-h{margin-top:4px}
+.r3-piece .r3-btns{flex-direction:column}.r3-piece .r3-btns .btn{flex:none}
+.r3-pp{margin-top:6px;font:600 26px/1 var(--r3-serif);color:var(--r3-ink)}
+.r3-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.r3-pc{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:0;padding:0 0 10px;text-align:left;border:1px solid var(--r3-line);border-radius:14px;background:var(--r3-card2);overflow:hidden;color:var(--r3-ink);font:inherit}
+.r3-pc img{display:block;flex:none;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.r3-pc b{display:block;padding:8px 10px 0;font:600 13px/1.25 var(--r3-ui);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r3-pc small{display:block;padding:2px 10px 0;font:600 15px var(--r3-serif);color:var(--r3-ink)}
+/* categories (hub #1228): sticky chip row + one section per owner category */
+.r3-cats .r3-cchips{position:sticky;top:0;z-index:6;display:flex;gap:8px;margin:10px -16px 0;padding:8px 16px 10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-padding-inline:16px;scrollbar-width:none;background:var(--r3-card);border-bottom:1px solid var(--r3-line)}
+.r3-cats .r3-cchips::-webkit-scrollbar{display:none}
+.r3-cc{flex:none;display:inline-flex;gap:6px;height:38px;min-width:44px;padding:0 14px;align-items:center;border:1px solid var(--r3-line);border-radius:999px;background:var(--r3-card2);color:var(--r3-ink);font:600 13px/1 var(--r3-ui);white-space:nowrap}
+.r3-cc i{font:600 12px/1 var(--r3-ui);font-style:normal;color:var(--r3-mute)}
+.r3-cc.on{background:var(--r3-ink);border-color:var(--r3-ink);color:var(--r3-card)}
+.r3-cc.on i{color:inherit;opacity:.75}
+.r3-cc:focus-visible{outline:2px solid #E3BF72;outline-offset:2px}
+.r3-csec[hidden]{display:none}
+.r3-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 0;font:600 19px/1.2 var(--r3-serif);color:var(--r3-ink)}
+.r3-ch small{font:600 12px var(--r3-ui);color:var(--r3-mute)}
+.r3-csec:first-of-type .r3-ch{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.r3-room{animation:none}.r3-pd i::after{animation:none}.r3-srstage,.r3-srfront img{transition:none}}
+
+/* ---- round 2 (hub #1228): 3D pieces floating over the stands ---- */
+.r3-gems{position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.1s ease .1s}
+.r3-gems[data-state=live]{opacity:1}
+.r3-pd.g3{width:84px;height:84px;margin:-42px 0 0 -42px;z-index:4}
+.r3-pd.g3 i{display:none}
+.r3-pd.g3:focus-visible{outline:2px solid #E3BF72;outline-offset:-6px;border-radius:50%}
+/* a small gold ring on the plinth under each floating piece: the only hint that it is tappable */
+.r3-gr{position:absolute;z-index:3;width:64px;height:16px;margin:-8px 0 0 -32px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(12,8,4,.5) 0%,rgba(12,8,4,.22) 45%,rgba(12,8,4,0) 72%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.r3-gems{transition:none}}
+/* the pieces grid: titles hold two lines so every price sits on one baseline */
+.r3-pc b{min-height:2.5em}
+.r3-pc small{margin-top:auto;padding-top:6px}
+
+/* ============ LOCATION FIRST + FROM THE KITCHEN (K 9454, 11-21) ============ */
+/* the location bar: under the logo on every street and row, always there. Unset it asks (gold, one tap to use GPS); set it says whose kitchens these are. */
+.r3-loc{display:flex;align-items:center;gap:6px;margin-top:6px}
+.r3-lm{flex:1;min-width:0;display:flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:15px;background:rgba(0,0,0,.4);border:1px solid rgba(212,178,106,.45);color:#EDE3D0;font:500 12px var(--r3-ui);text-align:left}
+.r3-lm .i{width:13px;height:13px;color:#D4B26A;flex:none}
+.r3-lm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3-lm b{font-weight:600;color:#F4EFE4}
+.r3-lm u{flex:none;text-decoration:none;font:600 12px var(--r3-ui);color:#E7A8FA}
+.r3-loc.unset .r3-lm{border-color:#D4B26A;background:rgba(212,178,106,.16);color:#F4EFE4;font-weight:600}
+.r3-lg{flex:none;height:30px;padding:0 13px;border-radius:15px;border:0;background:var(--r3-pi);color:var(--r3-onp);font:600 12px var(--r3-ui)}
+@media (prefers-color-scheme:dark){.r3-lg{color:#1D1A16}}
+/* open strip + See all: near first, far dimmed with their city, never removed */
+.r3-oc.away{opacity:.78;border-style:dashed}.r3-oc.away small{color:#B6A98F}
+.r3-or.away em{color:var(--r3-mute)}
+.r3-or small.r3-pl,.r3-card .r3-pl{display:flex;align-items:center;gap:4px;font:500 12px var(--r3-ui);color:var(--r3-ink)}
+.r3-pl .i{width:11px;height:11px;color:var(--r3-gold);flex:none}.r3-pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3-card .r3-pl{margin-top:3px;color:var(--r3-mute)}
+.r3-gh{display:flex;align-items:baseline;gap:8px;margin:20px 0 0}
+.r3-gh h3{margin:0;font:600 12px var(--r3-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--r3-gold)}
+.r3-gh span{font:500 12px var(--r3-ui);color:var(--r3-mute)}
+.r3-gsub{margin:4px 0 0;font:400 13px/1.35 var(--r3-ui);color:var(--r3-mute)}
+.r3-gh+.r3-ol,.r3-gsub+.r3-ol{margin-top:10px}
+.r3-nudge{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--r3-gold);background:color-mix(in srgb,var(--r3-goldf) 16%,transparent)}
+.r3-nudge b{display:block;font:600 15px var(--r3-ui)}.r3-nudge span{display:block;margin-top:2px;font:400 13px/1.35 var(--r3-ui);color:var(--r3-mute)}
+.r3-nudge .r3-link{margin-top:0;min-height:36px}
+.r3-nonear{margin-top:14px;padding:14px;border-radius:14px;border:1px dashed var(--r3-line);background:var(--r3-card2)}
+.r3-nonear b{display:block;font:600 15px var(--r3-ui)}.r3-nonear span{font:400 13px var(--r3-ui);color:var(--r3-mute)}
+/* too far to order: said plainly, the kitchen stays browsable */
+.r3-toofar{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--r3-gold);background:color-mix(in srgb,var(--r3-goldf) 16%,transparent);color:var(--r3-ink)}
+.r3-toofar .i{width:18px;height:18px;color:var(--r3-gold);flex:none;margin-top:1px}
+.r3-toofar b{display:block;font:600 15px var(--r3-ui)}.r3-toofar span{display:block;margin-top:2px;font:400 13px/1.4 var(--r3-ui);color:var(--r3-mute)}
+.r3-setloc{justify-content:flex-start;margin-top:12px;min-height:40px;padding:0 12px;border-radius:12px;border:1px dashed var(--r3-gold);width:100%;color:var(--r3-gold)}
+.r3-setloc .i{width:14px;height:14px}
+/* From the kitchen: a swipe row of the business's own posts, photos and visual menus first */
+.r3-kt{margin-top:20px}
+.r3-kth{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.r3-kth a{display:inline-flex;align-items:center;gap:4px;min-height:32px;font:600 13px var(--r3-ui);color:var(--r3-pi);text-decoration:none}
+.r3-ktr{display:flex;gap:8px;overflow-x:auto;margin:6px -16px 0;padding:0 16px 4px;scroll-snap-type:x proximity;scroll-padding-left:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.r3-ktr::-webkit-scrollbar{display:none}
+.r3-kp{flex:none;position:relative;width:132px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--r3-card2);border:1px solid var(--r3-line);scroll-snap-align:start;color:var(--r3-ink);text-decoration:none}
+.r3-kp img{width:100%;height:100%;object-fit:cover;display:block}
+.r3-kp::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(0,0,0,.72));pointer-events:none}
+.r3-kp.txt::after{content:none}
+.r3-kp em{position:absolute;left:9px;bottom:7px;z-index:2;font:600 11px var(--r3-ui);font-style:normal;color:#fff}
+.r3-kp.txt em{color:var(--r3-mute)}
+.r3-kp.txt span{display:block;padding:12px;font:italic 500 17px/1.2 var(--r3-serif);overflow:hidden;max-height:100%}
+.r3-kp i{position:absolute;right:7px;top:7px;z-index:2;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff}
+@media (prefers-reduced-motion:no-preference){.r3-kp{transition:transform .15s ease-out}.r3-kp:active{transform:scale(.97)}}
+.r3-kt.page{margin-top:18px}
+/* the page already says it up top: do not say it twice */
+.r3-fw:has(.r3-toofar) .fh-reach.far{display:none}
+/* kimono rail (hub #1228 r2): the whole live garment is the tap area, no dot */
+.r3-pd.km{margin:0;transform:translate(-50%,-50%);border-radius:18px;z-index:4}
+.r3-pd.km i{display:none}.r3-pd.km:focus-visible{border-radius:18px;outline-offset:2px}
+.r3-pn{font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--r3-mute)}
+
+/* ---------- FLAGSHIP + FLOORS (hub #1228, Kennedy 11-22 20:15) ---------- */
+.r3-flag{display:inline-block;padding:2px 8px;border-radius:999px;background:#D4B26A;color:#1a1208;font:700 10px/1.5 var(--r3-ui);letter-spacing:.12em;text-transform:uppercase;vertical-align:1px}
+.r3-fhero{position:absolute;z-index:14;left:12px;right:12px;bottom:calc(152px + env(safe-area-inset-bottom));display:block;height:92px;margin:0;padding:0;border:1px solid rgba(255,235,200,.22);border-radius:18px;overflow:hidden;background:var(--b,#2b2118);color:#F4EFE4;text-align:left;box-shadow:var(--r3-shadow);transition:transform .16s ease-out}
+.r3-fhero:active{transform:scale(.985)}
+.r3-fhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.r3-fhero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(14,10,6,.88) 0%,rgba(14,10,6,.6) 52%,rgba(14,10,6,.08) 100%)}
+.r3-fhg{position:absolute;z-index:2;left:0;top:0;bottom:0;right:112px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px 4px 12px 16px;min-width:0}
+.r3-fhg .r3-eb{color:#D4B26A;font-size:10px}.r3-fhg b{font:600 22px/1.05 var(--r3-serif);overflow-wrap:anywhere}.r3-fhg small{font:500 12px/1.3 var(--r3-ui);opacity:.86}
+.r3-fhgo{position:absolute;z-index:2;right:10px;bottom:10px;height:44px;min-width:84px;padding:0 16px;border-radius:22px;background:#D4B26A;color:#1a1208;font:700 14px var(--r3-ui);display:grid;place-items:center}
+.r3-lift{position:absolute;right:10px;bottom:calc(168px + env(safe-area-inset-bottom));top:auto;transform:none;z-index:26;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:28px;border:1px solid rgba(255,235,200,.28);background:rgba(14,10,6,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.r3-lf{width:44px;height:44px;border:0;border-radius:50%;font:600 17px var(--r3-ui);background:transparent;color:#F4EFE4;display:grid;place-items:center;transition:background .18s ease-out,color .18s ease-out,transform .12s ease-out}
+.r3-lf b{font:600 19px/1 var(--r3-serif)}.r3-lf:active{transform:scale(.92)}.r3-lf.on{background:#D4B26A;color:#1a1208}
+.r3-dir{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:0 14px calc(86px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(10,7,4,.55),rgba(10,7,4,0) 62%);animation:r3dirin .24s ease-out;pointer-events:none;transition:opacity .2s ease-out}
+.r3-dir.out{opacity:0}.r3-dirc{pointer-events:auto}
+@keyframes r3dirin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.r3-dirc{width:100%;max-width:420px;padding:16px 14px 12px;border-radius:20px;border:1px solid rgba(255,235,200,.22);background:#17110b;color:#F4EFE4;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.r3-dirc .r3-eb{color:#D4B26A}.r3-dirc .r3-cn{font:600 24px/1.1 var(--r3-serif);margin:2px 0 10px;color:#F4EFE4}
+.r3-dr{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 10px;margin-top:6px;border:1px solid rgba(255,235,200,.16);border-radius:14px;background:rgba(255,235,200,.05);color:#F4EFE4;text-align:left}
+.r3-dr.on{border-color:#D4B26A;background:rgba(212,178,106,.12)}
+.r3-dr b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#D4B26A;color:#1a1208;font:600 18px var(--r3-serif)}
+.r3-dr strong{display:block;font:600 15px/1.2 var(--r3-ui)}.r3-dr small{display:block;font:500 12px/1.3 var(--r3-ui);opacity:.78;margin-top:1px}.r3-dr i{font:600 11px var(--r3-ui);font-style:normal;opacity:.78;white-space:nowrap}
+.r3-dx{display:block;width:100%;height:44px;margin-top:8px;border:0;border-radius:12px;background:transparent;color:#D4B26A;font:600 14px var(--r3-ui)}
+.r3-fx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0e0a06;opacity:0;pointer-events:none;transition:opacity .22s ease-out}
+.r3-fx.on{opacity:1;pointer-events:auto}.r3-fx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.r3-fx span{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:14px;background:rgba(14,10,6,.7);color:#F4EFE4;font:600 12px var(--r3-ui)}
+@media (prefers-reduced-motion:reduce){.r3-fx,.r3-lf,.r3-fhero{transition-duration:.12s}.r3-dir{animation:none}}
+
+.r3-snd{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,235,200,.28);background:rgba(14,10,6,.78);color:#F4EFE4;display:grid;place-items:center;padding:0}
+.r3-snd::after{content:"";position:absolute;inset:-4px}.r3-snd .si{grid-area:1/1;display:grid}.r3-snd .si.on{display:none}.r3-snd.on .si.on{display:grid}.r3-snd.on .si.off{display:none}.r3-snd.on{background:#D4B26A;color:#1a1208;border-color:#D4B26A}
+/* KIMONO on the rail (hub #1228, Kennedy 9663): slide + bar, then the take-off stage (turn, zoom, front/back) */
+.r3-room.kfocus .r3-roombar{opacity:0;pointer-events:none}
+.r3-kbar{position:absolute;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:24;display:flex;flex-direction:column;gap:10px;background:var(--r3-card);border:1px solid var(--r3-line);border-radius:18px;padding:12px 14px 14px 16px;box-shadow:var(--r3-shadow);color:var(--r3-ink);opacity:0;transform:translateY(10px);transition:opacity .2s ease-out,transform .24s cubic-bezier(.2,.8,.2,1)}
+.r3-kbar.on{opacity:1;transform:none}
+.r3-kt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.r3-kt b{font:600 22px/1.1 var(--r3-serif)}.r3-kt span{font:600 15px var(--r3-ui);color:var(--r3-gold)}
+.r3-kb{display:flex;gap:8px}.r3-kb .btn{flex:1;min-height:44px;font-size:14px}
+.r3-kv{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;color:#F4EFE4;background:radial-gradient(120% 80% at 50% 38%,#3a2c1e 0%,#1b130c 55%,#0e0a06 100%);opacity:0;transition:opacity .22s ease-out;touch-action:none}
+.r3-kv.on{opacity:1}
+.r3-kx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,235,200,.28);background:rgba(14,10,6,.72);color:#F4EFE4;display:grid;place-items:center;padding:0}
+.r3-kx svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}.r3-kx:focus-visible,.r3-kseg button:focus-visible,.r3-kzm button:focus-visible{outline:3px solid #E3BF72;outline-offset:2px}
+.r3-kview{position:relative;flex:1;min-height:0;display:grid;place-items:center;perspective:1100px;overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:none}
+.r3-kview:active{cursor:grabbing}
+.r3-kfloor{position:absolute;left:50%;bottom:6%;width:62%;max-width:340px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));filter:blur(2px)}
+.r3-kz{position:relative;height:min(100%,560px);aspect-ratio:3/4;max-width:92%;display:grid;place-items:center;will-change:transform}
+.r3-kturn{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.r3-kturn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.r3-kturn .kf{transform:translateZ(3px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.r3-kturn .kb{transform:rotateY(180deg) translateZ(3px);backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:brightness(.93) saturate(.95)}
+.r3-kturn .kb.mir{transform:rotateY(180deg) translateZ(3px) scaleX(-1)}
+.r3-kturn .ks{filter:brightness(.55) saturate(.8)}
+.r3-kinfo{padding:12px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(14,10,6,0),rgba(14,10,6,.78) 30%)}
+.r3-kinfo .r3-eb{color:#D4B26A}.r3-kn{font:600 24px/1.1 var(--r3-serif)}.r3-kn span{font:600 15px var(--r3-ui);color:#D4B26A;margin-left:6px}
+.r3-knote{margin:0;font:500 12.5px var(--r3-ui);color:#CFC4B0;min-height:16px}
+.r3-kctl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.r3-kseg{display:flex;border:1px solid rgba(255,235,200,.28);border-radius:22px;overflow:hidden}
+.r3-kseg button,.r3-kzm button{min-height:44px;min-width:56px;padding:0 16px;border:0;background:transparent;color:#F4EFE4;font:600 14px var(--r3-ui)}
+.r3-kseg button[aria-pressed=true]{background:#E3BF72;color:#1D1A16}
+.r3-kzm{display:flex;gap:6px}.r3-kzm button{min-width:44px;padding:0;border:1px solid rgba(255,235,200,.28);border-radius:50%;font-size:20px}
+.r3-kinfo .r3-btns{display:flex;gap:8px}.r3-kinfo .btn{flex:1;min-height:46px}
+@media (prefers-reduced-motion:reduce){.r3-kbar,.r3-kv{transition-duration:.01s}}
+
+.r3-roombar .r3-eb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r3-tod{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,235,200,.28);background:rgba(14,10,6,.78);color:#F4EFE4;display:grid;place-items:center;padding:0;margin-right:8px}.r3-tod::after{content:"";position:absolute;inset:-4px}.r3-tod:focus-visible{outline:3px solid #E3BF72;outline-offset:2px}
+
+.r3-soonlist{justify-content:flex-start;padding-top:104px;padding-bottom:24px}.r3-soonlist .r3-card{width:100%;max-width:360px;text-align:left;margin-top:6px}.r3-soonlist .r3-cl{margin-top:2px}.r3-soonlist .r3-st.unc{color:var(--r3-mute)}.r3-soonlist .r3-card .r3-cn{font:600 20px/1.1 var(--r3-serif);color:var(--r3-ink)}
+
+/* K tg 9934: the header stack (logo row, location, rows, Open now strip) ends at 199px + the top inset and covered the stall sign on a short phone. The scene sits as low as it needs to for the
+   whole sign (it starts 14% down the scene, which is scaled 1.06 from the bottom) to clear that stack by 12px, never lower than 20px above the card and never higher than before. */
+.r3-street.row{--r3-sb:clamp(20px,calc(max(100svh,640px) - 211px - env(safe-area-inset-top) - 1.22*min(100cqw,560px)),clamp(72px,calc(env(safe-area-inset-bottom) + 92px),116px))}
+.r3-street.row .bay.far{visibility:hidden}   /* only the stall in front and 3 each side are drawn (r3.js walkTheBlock) */
+/* a fifth round button must still fit beside the logo and the How it works mark at 360px */
+@media (max-width:389px){.r3-l1{gap:4px}.r3-ib{width:34px;height:34px}.r3-ib .i{width:18px;height:18px}.r3-lock b{font-size:19px}.r3-lock .i{width:23px;height:23px}}
+/* location bar + Use mine: tappable above the stall scene, 44px hit area (K tg 9966) */
+.r3-loc{position:relative;z-index:1}.r3-lm,.r3-lg{position:relative}.r3-lm::after,.r3-lg::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-8px}   /* 30px bar + the 6px gaps above and below + 2px = a 44px target */
+/* the coming-soon list and the repaint notice start below the chips row (their kicker no longer shows through it) */
+.r3-soonlist{padding-top:calc(140px + env(safe-area-inset-top))}.r3-repaint:not(.r3-soonlist){padding-top:calc(150px + env(safe-area-inset-top))}
+
+/* FOLD INNER (673x841, K via Marlowe 11-29): between 600 and 699px the column is still 600 wide but the screen can be tall, so the 560px scene rose under the header stack and the Open-near-you strip covered its sign.
+   The same height cap and lift the wide block uses, for this range only (phones under 600 and the 700+ block are untouched); the spacers centre the first and last stall as they do there. */
+@media (min-width:600px) and (max-width:699px){
+  .r3-street.row{--bw:min(100cqw,calc((100svh - 262px)/1.22),560px)}
+  .r3-street.row{--r3-sb:clamp(20px,calc(max(100svh,640px) - 211px - env(safe-area-inset-top) - 1.22*var(--bw)),clamp(72px,calc(env(safe-area-inset-bottom) + 92px),116px))}
+  .r3-street.row .track::before,.r3-street.row .track::after{content:"";flex:none;width:calc((100% - var(--bw))/2)}
+}
+
+/* ---------- WIDE SCREENS (hood-fold, Kennedy tg 9977): unfolded Fold, iPad, foldable iPhone. Everything is inside min-width:700px: phones (360-430) and the 600px column are untouched.
+   The street fills the screen (no side bars): each stall front is sized by the screen HEIGHT so its sign sits whole under the header, and its neighbours fill the width like walking a real block. ---------- */
+@media (min-width:700px){
+  html[data-r3] #main:has(.r3-street,.r3-sr){max-width:none}
+  .r3-street.row{--bw:min(100cqw,calc((100svh - 262px)/1.22),780px)}
+  .r3-street.row{--r3-sb:clamp(20px,calc(max(100svh,640px) - 211px - env(safe-area-inset-top) - 1.22*var(--bw)),clamp(72px,calc(env(safe-area-inset-bottom) + 92px),116px))}
+  .r3-sr{--bw:min(100%,calc((100svh - 306px)/1.334),780px)}
+  .r3-street.row .track::before,.r3-street.row .track::after,.r3-srtrack::before,.r3-srtrack::after{content:"";flex:none;width:calc((100% - var(--bw))/2)}
+  .r3-street.row .track{background:radial-gradient(120% 90% at 50% 75%,#2b2016,#120E0A)}
+  .r3-srstage{background:radial-gradient(120% 90% at 50% 75%,#2b2016,#120E0A)}
+  /* header: logo + where + buttons on one line, rows under it, all using the width */
+  .r3-hd{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-columns:auto;column-gap:0;row-gap:10px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 32px 12px}
+  .r3-hd .r3-l1{display:contents}
+  .r3-hd .r3-lock{grid-row:1;grid-column:1}.r3-hd .r3-lock .i{width:30px;height:30px}.r3-hd .r3-lock b{font-size:25px}
+  .r3-hd .r3-l1>.grow{display:none}
+  .r3-hd .r3-ib{grid-row:1;width:44px;height:44px;margin-left:10px}.r3-hd .r3-ib .i{width:22px;height:22px}
+  .r3-hd .r3-loc{grid-row:1;grid-column:2;margin:0 24px;justify-content:flex-start;max-width:560px;min-width:0}
+  .r3-hd .r3-lm{min-height:44px;min-width:0;flex:1 1 auto}.r3-hd .r3-lm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .r3-hd .r3-lg{min-height:44px}
+  .r3-hd .r3-chips{grid-row:2;grid-column:1/span 12;margin:0;gap:10px}
+  .r3-hd .mt-how{grid-row:1;margin-left:10px;height:44px;padding:0 16px 0 8px;font-size:14px}.r3-hd .mt-how::after{inset:0}
+  .r3-chip{height:40px;padding:0 18px;font-size:14px;border-radius:20px}.r3-chip::after{content:"";position:absolute;inset:-2px 0}
+  .r3-strip{margin-top:0;padding:8px 32px 10px}
+  .r3-strip .r3-cs{margin-right:-32px;padding-right:32px;gap:8px}
+  .r3-oc{min-height:44px;padding:4px 16px 4px 4px;font-size:14px}.r3-oc .r3-oci,.r3-oc .fh-pic{width:34px;height:34px}
+  .r3-lab{font-size:12px}
+  /* the card: sized for the width, centred under the stall in front */
+  #r3card,#r3srcard{left:0;right:0;width:min(calc(100% - 48px),640px);margin:0 auto;bottom:calc(30px + env(safe-area-inset-bottom))}
+  .r3-card,.r3-srcard{gap:18px;padding:14px 16px;border-radius:22px}
+  .r3-card .fh-pic{width:76px;height:76px;border-radius:16px}.r3-card .r3-cn{font-size:28px}.r3-srcard .r3-cn{font-size:28px}
+  .r3-go{width:150px;height:52px;min-height:52px;font-size:17px}
+  .r3-hint,.r3-srhint{bottom:calc(166px + env(safe-area-inset-bottom));font-size:12px}
+  .r3-street.row .bay.r3-edge-l,.r3-street.row .bay.r3-edge-r,.r3-srbay.r3-edge-l,.r3-srbay.r3-edge-r{overflow:visible;clip-path:inset(0 var(--ci-r,0) 0 var(--ci-l,0))}
+  .r3-edge-l{--ci-l:-100vw;--sl:linear-gradient(transparent,transparent)}.r3-edge-r{--ci-r:-100vw;--sr:linear-gradient(transparent,transparent)}
+  .r3-street.row .bay.r3-edge-l::before,.r3-street.row .bay.r3-edge-r::before,.r3-srbay.r3-edge-l::before,.r3-srbay.r3-edge-r::before{left:var(--ci-l,-40px);right:var(--ci-r,-40px)}
+  /* taps are 44px or more on a tablet */
+  .pl{min-height:44px}.fh-chip{height:44px}.fh-where,.fh-where.unset{min-height:44px}.r3m-chip{height:44px}.r3m-arrow{width:44px;height:44px}.r3-link.r3-setloc{min-height:44px}
+  /* inside a stall: the 600px room stays whole in the middle, its own blurred front fills the sides (no bars) */
+  .r3-inbg{display:none}
+  html[data-r3] #main:has(.r3-in:not(.r3-regular)){max-width:none}
+  .r3-in:not(.r3-regular) .r3-inbg{display:block;position:absolute;inset:-40px;z-index:0;background:var(--r3-in-bg) 50% 50%/cover;filter:blur(30px) saturate(1.1) brightness(.78);transform:translateZ(0)}
+  .r3-in:not(.r3-regular) .scroll{left:0;right:0;width:min(100%,600px);margin:0 auto;box-shadow:0 0 60px rgba(0,0,0,.45)}
+  /* Classic (plain list) view: the page grows to 1120px and the kitchen cards become a grid */
+  html[data-r3] #main:has(.r3-home-regular){max-width:1120px}
+  .r3-home-regular .nb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;overflow:visible;padding:2px 20px 8px}
+  .r3-home-regular .nb-card{width:100%}
+}
+@media (min-width:1000px){
+  .r3-home-regular .fh-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}
+  .r3-home-regular .fh-page>.fh-pagehd,.r3-home-regular .fh-page>.fh-seeall{grid-column:1/-1}
+}
+@media (min-width:700px){
+  /* inside a shop (Shop Row room): the panorama fills the screen, the bars and pill keep a readable width */
+  html[data-r3] #main:has(.r3-room){max-width:none}
+  .r3-roombar,.r3-kbar{left:0;right:0;width:min(calc(100% - 48px),640px);margin:0 auto}
+  .r3-lift{right:24px}
+}
+/* loading state (K 11-30): the street keeps its own shape while the live kitchens load; shimmer = the court's own fhsk, still under reduced motion */
+.r3-sk{background:linear-gradient(90deg,rgba(244,239,228,.18) 0,rgba(244,239,228,.18) 35%,rgba(244,239,228,.4) 50%,rgba(244,239,228,.18) 65%,rgba(244,239,228,.18) 100%);background-size:200% 100%;display:block}
+@media (prefers-reduced-motion:no-preference){.r3-sk{animation:fhsk 1.2s linear infinite}}
+.r3-wait{position:absolute;inset:0;display:flex;justify-content:center;padding:calc(150px + env(safe-area-inset-top)) 28px 190px}
+.r3-wait-bay{position:relative;width:min(100%,380px);height:100%;max-height:540px;border-top:1px solid rgba(201,164,92,.6);background:linear-gradient(180deg,#1d1610,#120E0A);overflow:hidden}
+.r3-wait-sign{position:absolute;left:14%;right:14%;top:12%;height:12%;border-radius:2px}
+.r3-wait-shelf{position:absolute;left:8%;right:8%;top:42%;height:6px;border-radius:3px}.r3-wait-shelf.b{top:62%;left:20%;right:20%}
+.r3-wait-msg{position:absolute;left:0;right:0;top:30%;margin:0;text-align:center;font:600 15px/1.3 var(--r3-ui);color:#F4EFE4}
+.r3-wait-counter{position:absolute;left:0;right:0;bottom:0;height:20%;border-top:1px solid rgba(201,164,92,.45)}
+.r3-wcard{min-height:76px}.r3-wcard .fh-pic{width:56px;height:56px;border-radius:12px;flex:none}
+.r3-wl1,.r3-wl2,.r3-wl3{height:10px;border-radius:5px;margin:5px 0}.r3-wl1{width:38%}.r3-wl2{width:72%;height:16px}.r3-wl3{width:52%}
+.r3-wcard .r3-sk{background-image:linear-gradient(90deg,color-mix(in srgb,var(--r3-ink) 6%,transparent),color-mix(in srgb,var(--r3-ink) 16%,transparent),color-mix(in srgb,var(--r3-ink) 6%,transparent));background-size:200% 100%}
+@media (min-width:700px){.r3-wcard{min-height:106px;box-sizing:border-box}}   /* same height as the live card at wide widths, so it does not jump when the kitchens arrive */
+
+/* ---------- TRUCK ROW 3D (r3-truck.js, flag truck3d: truck lane T2, 11-23) ----------
+   One kit truck per business, side-on at night on a lot, same light and scale as the Restaurant Row fronts. The lot is dark in light AND dark mode (it is a night scene). */
+.r3-street.trucks3d .bay.seat{display:none}
+.r3-street.row .bay.r3t{background:radial-gradient(80% 30% at 50% 60%,rgba(255,186,120,.09),transparent 72%),linear-gradient(180deg,#07080d 0,#0d0f17 34%,#1a1716 72%,#221c19 100%)}
+.r3-street.row .bay.r3t::before{content:none}
+.r3-street.row .bay.r3t::after{background:var(--sl) left/10px 100% no-repeat,var(--sr) right/10px 100% no-repeat}
+.r3-street.row .bay.r3t .shotwrap{aspect-ratio:var(--ar,1440/780);bottom:calc(var(--r3t-cardh,168px) + 28px + env(safe-area-inset-bottom));transform:translateX(calc(var(--o,0)*7px));transform-origin:50% 100%}   /* the truck stands above the card (the storefront fronts let the card cover their doors; a truck's wheels and name band must stay clear) */
+.r3-street.row .bay.r3t .r3t-cv,.r3-street.row .bay.r3t .r3t-ph{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%);mask-image:linear-gradient(180deg,transparent 0,#000 9%)}
+.r3-street.row .bay.r3t .r3t-cv{opacity:0;animation:r3t-in .45s ease-out forwards;will-change:transform}
+.r3-street.row .bay.r3t .r3t-ph{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,214,160,.05));min-height:140px}
+.r3-street.row .bay.r3t.r3t-fallback .shotwrap{aspect-ratio:3/4}
+@keyframes r3t-in{to{opacity:1}}
+.r3-trk-tag{position:absolute;left:12px;top:10px;z-index:3;font:600 11px/1 var(--r3-ui);letter-spacing:.08em;text-transform:uppercase;color:#fff6e6;background:rgba(20,17,14,.78);border:1px solid rgba(255,246,230,.35);padding:5px 8px;border-radius:2px}
+.r3-card.r3t-card .r3t-dir{display:inline-block;margin-top:4px;font-size:13px}
+.r3-card.r3t-card.idle .r3-eb{opacity:.8}
+.r3t-post{display:flex;align-items:flex-end;justify-content:center}
+.r3t-post .r3t-postin{margin:0 18px calc(var(--r3t-cardh,168px) + 42px + env(safe-area-inset-bottom));max-width:420px;border:1px solid rgba(255,214,160,.45);background:rgba(23,18,13,.9);color:#fff6e6;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 36px rgba(255,190,110,.12)}
+.r3t-post .r3-cn{font-size:22px;color:#fff6e6}.r3t-post .r3-eb{color:#ffd9a0}.r3t-post p{margin:0;font-size:14px;line-height:1.45;color:rgba(255,246,230,.86)}
+.r3t-post .r3-link{align-self:flex-start;color:#ffd9a0}
+.r3t-empty{height:100%;display:flex}.r3t-empty .r3t-post{flex:1;width:100%}
+@media (prefers-reduced-motion:reduce){.r3-street.row .bay.r3t .r3t-cv{animation:none;opacity:1}}
+/* walk up to the window: a full-screen dark lot, the lit serving window, the real menu in its frame (HTML, not baked into the picture) */
+.r3-trkwin{position:fixed;inset:0;z-index:90;background:#07080d;color:#fff6e6;display:flex;flex-direction:column;opacity:0;transition:opacity .24s ease-out}
+.r3-trkwin.open{opacity:1}
+.r3-trkwin .r3t-wbg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 62%,#2a1d12 0,#0e0b09 55%,#07080d 100%)}
+.r3-trkwin .r3t-wstage{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);bottom:0;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+.r3-trkwin .r3t-wcv,.r3-trkwin .r3t-wph{width:100%;max-width:640px;height:auto;display:block;transform:scale(.94);transform-origin:50% 40%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.r3-trkwin.open .r3t-wcv{transform:none}
+.r3-trkwin .r3t-wph{aspect-ratio:4/5;background:rgba(255,200,130,.05)}
+.r3-trkwin.noimg .r3t-wph{display:none}
+.r3-trkwin .r3t-wtop{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.r3-trkwin .r3t-wname{display:flex;flex-direction:column;min-width:0}.r3-trkwin .r3t-wname b{font:600 18px/1.15 var(--r3-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r3-trkwin .r3t-wname span{font-size:13px;color:rgba(255,246,230,.8)}
+.r3-trkwin .r3t-wclose{background:rgba(20,17,14,.7);color:#fff6e6;border:1px solid rgba(255,246,230,.3)}
+.r3-trkwin .r3t-wmenu{position:absolute;z-index:3;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:rgba(22,16,11,.94);border:1px solid rgba(255,214,160,.5);box-shadow:0 0 40px rgba(255,190,110,.18);padding:14px 16px 14px}
+.r3-trkwin .r3t-menu{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.r3-trkwin .r3t-menu li{display:flex;justify-content:space-between;gap:14px;font-size:15px;line-height:1.3;border-bottom:1px dotted rgba(255,246,230,.25);padding-bottom:5px}.r3-trkwin .r3t-menu em{font-style:normal;color:#ffd9a0;white-space:nowrap}
+.r3-trkwin .r3t-none{margin:8px 0 12px;font-size:14px}
+.r3-trkwin .r3t-wbtns{display:flex;gap:10px}.r3-trkwin .r3t-wbtns .btn{flex:1}
+body.r3-trkwin-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.r3-trkwin,.r3-trkwin .r3t-wcv,.r3-trkwin .r3t-wph{transition:none;transform:none}}
+/* ---------- AT THE WINDOW (hub #1228, hood-room 1125, Kennedy tg 10240): pop-up kitchens. The portrait kitchen view fills exactly the area above the card (no dead wall), bottom-anchored so the ledge
+   stays next to the card; the plate sits ON the ledge (anchored to the art, not to the card); steam is a little CSS motion. Only .r3-win (s.window) is touched. ---------- */
+.r3-pg.r3-win .inside{--r3-p:.65;--r3-ph:min(calc(min(100vw,600px)*.46),calc(var(--r3-rh)*.5));--r3-rh:calc(100svh - var(--r3-vis,280px));--r3-sh:max(var(--r3-rh),calc(min(100vw,600px)*1.5));--r3-cut:calc(var(--r3-sh) - var(--r3-rh));background:#0c0a08}   /* rh = the strip above the card, sh = the art scaled to cover it, cut = what is cropped; the art is anchored 65% down so the kitchen (griddle, tickets) AND the ledge show */
+.r3-pg.r3-win .inside>img{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--r3-vis,280px));object-fit:cover;object-position:50% 65%;transition:height .42s cubic-bezier(.2,.8,.2,1)}
+.r3-pg.r3-win.r3-dragging .inside>img{transition:none}
+.r3-pg.r3-win .r3m-stagewrap{--r3-stH:calc(var(--r3-ph) + 76px);height:var(--r3-stH);bottom:max(calc(var(--r3-vis,280px) + 10px),calc(var(--r3-vis,280px) + var(--r3-cut)*var(--r3-p) + var(--r3-rh) - var(--r3-sh)*.7051 - var(--r3-stH)/2))}   /* the stage is as tall as the plate plus room for the name tag and the dish pager under it, so they never sit on the plate */   /* .7051 = where the ledge centre is in the art (win.py ledge_c) */
+.r3-win .r3v.k-plate{--h:var(--r3-ph)!important}
+.r3-win .r3v.k-bowl{--h:calc(var(--r3-ph)*.94)!important}
+/* resting on the ledge: a tight contact shadow, not the floating drop used elsewhere */
+.r3-win .r3v.k-plate,.r3-win .r3v.k-bowl{filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));overflow:visible}
+.r3-win .r3v.k-plate::before,.r3-win .r3v.k-bowl::before{content:"";position:absolute;left:9%;right:2%;bottom:-5%;height:16%;border-radius:50%;background:rgba(4,8,6,.8);filter:blur(5px);z-index:-1}
+.r3-steam{position:absolute;left:50%;bottom:calc(var(--r3-vis,280px) + var(--r3-cut,0px)*var(--r3-p,.65) + var(--r3-rh,560px) - var(--r3-sh,560px)*.4864);width:160px;height:170px;margin-left:-80px;pointer-events:none;z-index:2}
+.r3-pg:not(.r3-win) .r3-steam{display:none}
+.r3-steam i{position:absolute;bottom:0;left:calc(var(--sx,0)*1px + 38px);width:62px;height:86px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,220,.8),rgba(255,240,220,0));filter:blur(7px);opacity:0;animation:r3-steam 4.2s ease-in infinite;animation-delay:var(--sd,0s)}
+.r3-steam i:nth-child(1){--sx:-14;--sd:0s}.r3-steam i:nth-child(2){--sx:8;--sd:1.4s}.r3-steam i:nth-child(3){--sx:-2;--sd:2.8s}
+@keyframes r3-steam{0%{transform:translateY(0) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateY(-110px) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.r3-steam i{animation:none;opacity:.28;transform:translateY(-30px)}.r3-steam i:nth-child(n+2){display:none}.r3-pg.r3-win .inside>img{transition:none}}
+/* the dashed "set your location" box gets air above the counter / the row under it (was 0 px) */
+.r3-win .r3-link.r3-setloc{margin-bottom:12px}
+/* short narrow phones (360x740): the strip above the card is only ~260px, so the plate would climb into the stall name. Smaller name, plate a little right of centre (the window's right pane), clear of the title. */
+@media (max-height:799px) and (max-width:430px){
+  .r3-pg.r3-win .inside-sign .sign{font-size:25px}
+  .r3-pg.r3-win .inside{--r3-ph:min(calc(min(100vw,600px)*.46),calc(var(--r3-rh)*.42))}
+  .r3-pg.r3-win .r3m-vessel.v{translate:11vw 0}
+}
+
+/* ---------- FOLD UNFOLDED, inside a stall (600-900 CSS px; K 11-30, hub munchor #1228) ----------
+   The hinge crease runs down the middle of the screen. The 3D room used to be one 600px column centred on it, so the plate, its name tag and the
+   pager sat ON the crease. Now the room (with its dish card) is a phone-width column on the LEFT half, the same design as at 390, and the stall
+   front fills the right half blurred (as at 700+). 390 and 1000+ are untouched; the street keeps its own wide rules above. */
+@media (min-width:600px) and (max-width:900px){
+  html[data-r3] #main:has(.r3-street,.r3-sr,.r3-in:not(.r3-regular)){max-width:none}   /* 600-699 kept the 600px phone column: side bars at 673 (700+ already has none) */
+  .r3-in:not(.r3-regular){--r3-cw:clamp(360px,calc(50vw - 8px),480px)}
+  .r3-in:not(.r3-regular) .r3-inbg{display:block;position:absolute;inset:-40px;z-index:0;background:var(--r3-in-bg) 50% 50%/cover;filter:blur(30px) saturate(1.1) brightness(.78);transform:translateZ(0)}
+  .r3-in:not(.r3-regular) .scroll{left:0;right:auto;width:var(--r3-cw);margin:0}
+  .r3-pg.r3-win .inside{--r3-ph:min(calc(var(--r3-cw)*.46),calc(var(--r3-rh)*.5));--r3-sh:max(var(--r3-rh),calc(var(--r3-cw)*1.5))}
+  .r3-in:not(.r3-regular) .r3m-stagewrap{max-width:none;left:0;margin-left:0}
+}
+
+.r3-fls{margin-top:20px;display:block}.r3-fls[hidden]{display:none}.r3-fls.page{margin-top:18px}
+.r3-fls .r3-kp::after{content:none}

@@ -1,0 +1,181 @@
+/* r3 · THE MENU COUNTER (r3-menu.js). Tokens come from r3.css (--r3-*), so light and dark follow the rest of the Neighborhood. */
+.r3m-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.r3m-hide{display:none!important}
+
+/* ---------- the scene: category chips under the name plate, the plate on the counter, arrows, count ---------- */
+.r3m-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.r3m-cats::-webkit-scrollbar{display:none}
+.r3m-chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;font:600 13px var(--r3-ui);white-space:nowrap;position:relative;border:1px solid var(--r3-line);background:var(--r3-card);color:var(--r3-ink)}
+.r3m-chip span{font:500 11px var(--r3-ui);opacity:.6;font-variant-numeric:tabular-nums}
+.r3m-chip.on{background:var(--r3-pi);border-color:var(--r3-pi);color:var(--r3-onp)}
+.r3m-chip::after{content:"";position:absolute;inset:-4px -2px}
+.r3m-cats.scene{margin:8px -8px 0 0;padding:0 14px 0 0;max-width:100%;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);pointer-events:auto}
+.r3m-cats.scene .r3m-chip{background:rgba(18,14,10,.72);border-color:rgba(212,178,106,.5);color:#F4EFE4}
+.r3m-cats.scene .r3m-chip.on{background:var(--r3-pi);border-color:var(--r3-pi);color:var(--r3-onp)}
+
+.r3m-stagewrap{position:absolute;left:0;right:0;bottom:14px;z-index:6;height:172px;pointer-events:none}
+.r3m-stage{position:absolute;inset:0;pointer-events:auto;touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.r3m-stage:focus-visible .r3m-vessel{outline:3px solid var(--r3-goldf);outline-offset:4px}
+.r3m-vessel{position:absolute;left:50%;top:8px;width:156px;height:156px;margin-left:-78px;border-radius:50%;padding:0;border:6px solid #FBF8F1;background:#FBF8F1;cursor:pointer;touch-action:pan-y;will-change:transform;
+  box-shadow:0 0 0 1px rgba(60,40,10,.22),0 22px 26px -10px rgba(0,0,0,.6),0 4px 8px rgba(0,0,0,.25)}
+.r3m-vessel::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),inset 0 7px 12px rgba(0,0,0,.24),inset 0 -3px 6px rgba(255,255,255,.12)}
+.r3m-photo{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--r3-card2)}
+.r3m-photo img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.r3m-ph{display:grid;place-items:center;align-content:center;gap:6px;width:100%;height:100%;background:radial-gradient(circle at 50% 42%,#FFFDF8 0,#EFE7D6 100%);color:var(--r3-mute);text-align:center}
+.r3m-ph .i{width:34px;height:34px;opacity:.65}.r3m-ph img{width:46px;height:46px;object-fit:contain;border-radius:8px;opacity:.9}
+.r3m-ph em{font:600 10px var(--r3-ui);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#6B6256}
+.r3m-ph:not(.big) .i{width:24px;height:24px}.r3m-ph:not(.big) img{width:30px;height:30px}
+.r3m-pager{position:absolute;right:14px;bottom:8px;height:40px;display:flex;align-items:center;border-radius:20px;background:rgba(18,14,10,.78);border:1px solid rgba(212,178,106,.55);color:#F4EFE4;pointer-events:auto}
+.r3m-arrow{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;background:none;border:0;color:#F4EFE4;position:relative;transition:opacity .15s,transform .15s}
+.r3m-arrow::after{content:"";position:absolute;inset:-2px}
+.r3m-arrow:active{transform:scale(.88)}.r3m-arrow:disabled{opacity:.3}.r3m-arrow .i{width:20px;height:20px}
+.r3m-count{min-width:46px;text-align:center;font:600 12px var(--r3-ui);font-variant-numeric:tabular-nums}
+.r3m-ptag{position:absolute;left:14px;bottom:8px;max-width:46%;background:var(--r3-card);border:1.5px solid var(--r3-goldf);border-radius:14px;padding:6px 12px;color:var(--r3-ink);box-shadow:0 6px 14px rgba(0,0,0,.4);font:600 13px var(--r3-ui);pointer-events:none;overflow:hidden}
+.r3m-ptag b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- under the scene: the toggle, the counter card, the full list ---------- */
+.r3m{margin:0 0 14px}
+.r3m-menus{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}.r3m-menus::-webkit-scrollbar{display:none}
+.r3m-menus button{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--r3-line);background:var(--r3-card);color:var(--r3-ink);font:600 14px var(--r3-ui);position:relative}
+.r3m-menus button.on{background:var(--r3-ink);color:var(--r3-bg);border-color:var(--r3-ink)}.r3m-menus small{font-weight:500;opacity:.7}
+.r3m-seg{margin-bottom:12px}.r3m-seg button{height:40px}.r3m-seg button span{font:500 12px var(--r3-ui);opacity:.6;margin-left:4px;font-variant-numeric:tabular-nums}
+.r3m-card{min-height:184px}   /* constant height: the sheet's peek must not jump as the dish changes */
+.r3m-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r3m-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+
+.r3m-list .r3m-sh{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--r3-line);font:italic 600 24px var(--r3-serif);color:var(--r3-ink);scroll-margin-top:60px}
+.r3m-list .r3m-sh:first-child{margin-top:4px}.r3m-sh span{font:500 12px var(--r3-ui);font-style:normal;color:var(--r3-mute)}
+.r3m-cats.sticky{position:sticky;top:0;z-index:8;margin:0 -16px;padding:8px 16px 10px;background:var(--r3-bg);border-bottom:1px solid var(--r3-line)}
+.r3m-row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:12px 0 12px 10px;margin-left:-10px;border-bottom:1px solid var(--r3-line);border-left:3px solid transparent;cursor:pointer;position:relative}
+.r3m-row{content-visibility:auto;contain-intrinsic-size:auto 90px}
+.r3m-row.cur{border-left-color:var(--r3-pi);background:color-mix(in srgb,var(--r3-pi) 5%,transparent)}
+.r3m-row:focus-visible{outline:2px solid var(--r3-pi);outline-offset:-2px}
+.r3m-row.gone .r3m-thumb,.r3m-row.gone .r3m-rt{opacity:.55}
+.r3m-thumb{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--r3-card2);display:block}.r3m-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.r3m-thumb .r3m-ph{border-radius:0}
+.r3m-rt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.r3m-rt b{font:600 15px/1.2 var(--r3-ui);color:var(--r3-ink)}
+.r3m-rt small{font:400 12px/1.3 var(--r3-ui);color:var(--r3-mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r3m-rt em{font:600 14px var(--r3-serif);font-style:normal;color:var(--r3-ink);font-variant-numeric:lining-nums}
+.r3m-add{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--r3-pi);color:var(--r3-onp);border:0;position:relative;margin-right:2px}.r3m-add .i{width:20px;height:20px}
+.r3m-add i{font:700 15px var(--r3-ui);font-style:normal;font-variant-numeric:tabular-nums}
+.r3m-add:active{transform:scale(.94)}
+.r3m-note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--r3-mute);font:400 13px/1.35 var(--r3-ui);color:var(--r3-ink)}
+.r3m-no{font:600 11px var(--r3-ui);color:var(--r3-mute);text-align:right;max-width:76px;padding-right:2px}
+
+/* a missing photo on a list row or the dish card is a quiet tile in the theme colours; only the plate on the counter is cream, like a real empty plate */
+.r3m-thumb .r3m-ph,.r3m-dpic .r3m-ph{background:radial-gradient(circle at 50% 40%,var(--r3-card) 0,var(--r3-card2) 100%)}
+.r3m-thumb .r3m-ph em,.r3m-dpic .r3m-ph em{color:var(--r3-mute)}
+/* ---------- the dish card (inside the shared bottom sheet) ---------- */
+.r3m-dsh{padding-bottom:2px}
+.r3m-dpic{width:100%;aspect-ratio:16/9;max-height:160px;border-radius:16px;overflow:hidden;margin:2px 0 14px;background:var(--r3-card2)}
+.r3m-dpic img{width:100%;height:100%;object-fit:cover;display:block}
+.r3m-dpic.none .r3m-ph{border-radius:0}.r3m-dpic .r3m-ph .i{width:44px;height:44px}.r3m-dpic .r3m-ph img{width:64px;height:64px}
+.r3m-dsh .r3-h{font-size:28px}
+.r3m-pn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:6px;border-top:1px solid var(--r3-line);font:500 12px var(--r3-ui);color:var(--r3-mute);font-variant-numeric:tabular-nums}
+.r3m-pn button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;background:none;border:0;font:600 14px var(--r3-ui);color:var(--r3-pi)}.r3m-pn button:disabled{opacity:.35}
+
+/* 3D view only: the list above replaces the old menu book; Regular keeps it */
+.r3m-on .fh-book{display:none}
+@media (prefers-reduced-motion:reduce){.r3m-arrow{transition:none}}
+@media (min-width:700px){.r3m-stagewrap{max-width:520px;left:50%;margin-left:-260px}}
+
+/* with the draggable page sheet (r3-sheet.js) the scene is the whole screen: the plate rides on top of the sheet and steps aside when it is tall */
+.r3-pg .r3m-stagewrap{bottom:calc(var(--r3-vis,280px) + 14px);transition:bottom .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease;z-index:3}
+.r3-pg.r3-dragging .r3m-stagewrap{transition:opacity .2s ease}
+.r3-pg.r3-hi .r3m-stagewrap{opacity:0;pointer-events:none}.r3-pg.r3-hi .r3m-stage{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.r3-pg .r3m-stagewrap{transition:none}}
+
+/* ---------- serving vessels (r3-vessel.js): the real container for the dish, photo seated inside ---------- */
+.r3m-vessel.v{top:0;bottom:0;left:0;right:0;width:max-content;max-width:100%;height:auto;margin:0 auto;border:0;border-radius:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.r3m-vessel.v::after{display:none}
+.r3m-vessel.v .r3m-photo{width:auto;height:auto;border-radius:0;overflow:visible;background:none;display:flex;align-items:center;justify-content:center}
+.r3v{position:relative;display:block;flex:none;width:min(calc(var(--h) * var(--ar)),86vw);aspect-ratio:var(--ar);
+  filter:drop-shadow(0 16px 12px rgba(0,0,0,.42)) drop-shadow(0 3px 4px rgba(0,0,0,.34));-webkit-user-select:none;user-select:none}
+.r3v>img,.r3v>.r3v-ph{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;max-width:none}
+.r3v-ph{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;overflow:hidden}
+.r3v-ph img{position:absolute;max-width:none;object-fit:cover;display:block;pointer-events:none}
+.r3v-shade{mix-blend-mode:multiply;opacity:.9;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.r3v-soon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;background:rgba(18,14,10,.66);border:1px solid rgba(212,178,106,.45);color:#F4EFE4;font:600 9.5px/1.3 var(--r3-ui);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none;filter:none}
+/* floating (grazing table, Bull & Brie boards): lifted higher with a softer, wider shadow and a slow settle */
+.r3v.fl{filter:drop-shadow(0 30px 16px rgba(0,0,0,.32)) drop-shadow(0 4px 5px rgba(0,0,0,.28));animation:r3v-float 6.5s ease-in-out infinite}
+@keyframes r3v-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+/* the store's own photo already shows its container: show it as is, framed like the container */
+.r3v.asis{overflow:hidden;background:var(--r3-card2);height:var(--h);width:min(calc(var(--h) * var(--ar)),86vw);aspect-ratio:auto}
+.r3v.asis.rect{border-radius:18px}.r3v.asis.round{border-radius:50%}
+.r3v.asis>img{object-fit:cover}
+.r3v.asis::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),inset 0 -12px 20px -10px rgba(0,0,0,.3)}
+/* list thumb + dish card: the quiet empty container, no text on a plate */
+.r3m-ph.vs{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,var(--r3-card) 0,var(--r3-card2) 100%)}
+.r3m-ph.vs .r3v{filter:drop-shadow(0 3px 3px rgba(0,0,0,.28))}
+.r3m-ph.vs .r3v.sm{--h:44px;width:min(calc(var(--h) * var(--ar)),56px)}
+.r3m-dpic .r3m-ph.vs .r3v.md{--h:112px}
+@media (prefers-reduced-motion:reduce){.r3v.fl{animation:none}}
+
+/* ---- walk-in item label (flag walkinPill, K tg 10527/10529): small frosted label above the dish; replaces the bottom-left name chip ---- */
+.r3m-lab{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;max-width:min(78%,300px);min-width:132px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 14px 8px;border-radius:15px;
+  background:rgba(18,14,10,.66);-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 14px rgba(0,0,0,.35);color:#F7F2E8;text-align:center;
+  font:600 11.5px/1.25 var(--r3-ui);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.r3m-lab:focus-visible{outline:3px solid var(--r3-goldf);outline-offset:3px}
+.r3m-lab:active{transform:translateX(-50%) scale(.97)}
+.r3m-l1{display:flex;align-items:baseline;justify-content:center;gap:7px;max-width:100%;font:600 14.5px/1.2 var(--r3-ui)}
+.r3m-l1 b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3m-l1 i{font-style:normal;font-weight:700;color:var(--r3-goldf,#D4B26A);flex:none;font-variant-numeric:tabular-nums}
+.r3m-l2{font:500 11.5px/1.2 var(--r3-ui);letter-spacing:.02em;color:rgba(247,242,232,.84);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3m-lab[hidden],.r3m-l1 i[hidden],.r3m-l2[hidden]{display:none}
+.r3m-lab ~ .r3m-ptag{display:none}
+@media (prefers-reduced-motion:reduce){.r3m-lab:active{transform:translateX(-50%)}}
+
+/* ---- one page (hub #1397): the 3D counter on top, the counter card, then the whole menu; no toggles ---- */
+.r3m-full{margin:6px 0 18px}
+.r3m-all{display:flex;align-items:baseline;gap:8px;margin:8px 0 0;font:italic 600 28px/1.15 var(--r3-serif);color:var(--r3-ink)}
+.r3m-all span{font:500 13px var(--r3-ui);font-style:normal;color:var(--r3-mute);font-variant-numeric:tabular-nums}
+.r3-view[hidden]{display:none!important}
+/* Add straight from the 3D counter: a + on the plate's lower left (the pager owns the right), 48px target, shows the count once it is in the cart */
+.r3m-padd{position:absolute;right:calc(50% + 50px);top:112px;z-index:2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;border:2px solid #FBF8F1;background:var(--r3-pi);color:var(--r3-onp);box-shadow:0 6px 14px rgba(0,0,0,.45);pointer-events:auto;touch-action:manipulation;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+.r3m-padd[hidden]{display:none}
+.r3m-padd .i{width:22px;height:22px}.r3m-padd i{display:none;font:700 16px var(--r3-ui);font-style:normal;font-variant-numeric:tabular-nums}
+.r3m-padd.has .i{display:none}.r3m-padd.has i{display:block}
+.r3m-padd:active{transform:scale(.9)}.r3m-padd:focus-visible{outline:3px solid var(--r3-goldf);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.r3m-padd{transition:none}}
+.r3m-padd em{display:none;font:600 13px var(--r3-ui);font-style:normal;white-space:nowrap}
+/* too far: a disabled pill with the card's words, not a hidden button */
+.r3m-padd.off{width:auto;height:40px;padding:0 14px;margin-top:4px;border-radius:20px;border:1px solid rgba(212,178,106,.55);background:rgba(18,14,10,.78);color:#F4EFE4;box-shadow:none;cursor:not-allowed}
+.r3m-padd.off .i,.r3m-padd.off i{display:none}.r3m-padd.off em{display:block}
+
+/* ---------- the counter shelf (Kennedy tg 11794, hub #1404): a kitchen's own dishes standing on the marble, each a button. Art-anchored (--r3s-y comes from the room picture), never over the sign or the top buttons. ---------- */
+.r3s-shelf{position:absolute;inset:0;z-index:5;pointer-events:none}
+.r3s-shelf[hidden]{display:none}
+.r3-pg.r3-hi .r3s-shelf{visibility:hidden}
+.r3s-it{position:absolute;left:var(--r3s-x);top:var(--r3s-y);transform:translate(-50%,-100%);display:block;padding:0;border:0;background:none;color:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:56px;transition:transform .12s ease-out}
+.r3s-it::before{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:14px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.6) 0,rgba(0,0,0,.28) 45%,rgba(0,0,0,0) 72%);filter:blur(1.5px);z-index:-1}   /* the contact shadow: it sits ON the marble, not over it */
+.r3s-v{display:flex;align-items:flex-end;justify-content:center;height:var(--r3s-h,80px);min-width:56px}
+.r3s-v .r3v{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.r3s-rd{display:block;width:var(--r3s-h,80px);height:var(--r3s-h,80px);border-radius:50%;border:4px solid #FBF8F1;background:#FBF8F1;overflow:hidden;box-shadow:0 0 0 1px rgba(60,40,10,.22),0 3px 5px rgba(0,0,0,.35)}
+.r3s-rd img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;pointer-events:none}
+.r3s-tag{position:absolute;right:-8px;bottom:-4px;display:flex;align-items:center;gap:5px;min-height:26px;padding:3px 4px 3px 9px;border-radius:14px;background:rgba(18,14,10,.9);border:1px solid rgba(212,178,106,.6);color:#F4EFE4;font:700 12px/1 var(--r3-ui);font-variant-numeric:tabular-nums;box-shadow:0 3px 8px rgba(0,0,0,.4);white-space:nowrap}
+.r3s-it.off .r3s-tag{padding-right:9px;opacity:.9}
+.r3s-tag i{font-style:normal;display:grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--r3-pi);color:var(--r3-onp);font:700 11px var(--r3-ui)}
+.r3s-tag i .i{width:12px;height:12px}
+.r3s-it:active{transform:translate(-50%,-100%) scale(.96)}
+.r3s-it:focus-visible,.r3s-hot:focus-visible{outline:3px solid var(--r3-goldf,#D4B26A);outline-offset:3px;border-radius:12px}
+.r3s-it.pop .r3s-tag i{animation:r3s-pop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes r3s-pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* Steam & Spirit: invisible hotspots over the painted cup and bottle, with a small name tag so they read as buttons */
+.r3s-hot{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;background:transparent;border-radius:14px;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.r3s-hot[hidden]{display:none}
+.r3s-hot::after{content:"";position:absolute;inset:2px;border-radius:14px;border:1.5px solid rgba(240,214,150,.8);box-shadow:0 0 0 1px rgba(0,0,0,.25);animation:r3s-ring 1.6s ease-out 2 both;pointer-events:none}
+.r3s-hot:active::after{background:rgba(240,214,150,.2)}
+@keyframes r3s-ring{0%{opacity:0;transform:scale(.9)}35%{opacity:1}100%{opacity:.0;transform:scale(1.06)}}
+.r3s-hot:active{transform:translate(-50%,-50%) scale(.97)}
+.r3s-hotag{position:absolute;left:50%;top:100%;margin-top:4px;transform:translateX(calc(-50% + var(--dx,0px)));display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:14px;background:rgba(18,14,10,.9);border:1px solid rgba(212,178,106,.6);color:#F4EFE4;font:600 12px/1.1 var(--r3-ui);white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4);pointer-events:none}
+.r3s-hotag i{font-style:normal;font-weight:700;color:var(--r3-goldf,#D4B26A);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.r3s-it,.r3s-it:active{transition:none}.r3s-it.pop .r3s-tag i{animation:none}.r3s-hot::after{animation:none;opacity:.55}.r3s-hot:active{transform:translate(-50%,-50%)}}
+
+.r3m-thumb img.r3m-logo,.r3m-dpic img.r3m-logo{object-fit:contain;background:#fff;padding:4px;box-sizing:border-box}
+.r3v.lg .r3v-ph{background:#fff}.r3v.lg .r3v-ph img{object-fit:contain}
+.r3v.asis.round::after{box-shadow:inset 0 -12px 20px -10px rgba(0,0,0,.3)}   /* 12-07: full-bleed dish photo, no light ring on the edge */
+
+/* K 12-07: dish in its container in the list thumb + dish card */
+.r3m-thumb.v,.r3m-dpic.v{display:flex;align-items:center;justify-content:center}.r3m-thumb.v .r3v,.r3m-dpic.v .r3v{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}.r3m-thumb.v .r3v{max-width:60px}.r3m-dpic.v{max-height:none;height:136px}
+.r3m-thumb .r3v-soon{display:none}
+.r3-win .r3m-thumb .r3v{--h:54px!important}.r3-win .r3m-dpic .r3v{--h:128px!important}.r3-win .r3m-thumb .r3v::before,.r3-win .r3m-dpic .r3v::before{display:none}   /* the window stall's stage sizing (--r3-ph) must not collapse the list thumbs / card */

@@ -1,0 +1,3 @@
+Aesthetic Appeal flagship room audio (hub #1228, 2026-11-22). Both files are ORIGINAL, procedurally synthesised by Munchor (numpy sine pads, filtered noise, bell partials; script kept in scripts/tmp/hood-shoprow-1122/lane/synth.py). No sampled or third-party sound.
+room-boutique.m4a  14 s seamless loop, mono AAC 40 kbps, ~58 KB. CC0 1.0 Universal (public domain dedication by Munchor). https://creativecommons.org/publicdomain/zero/1.0/
+door-chime.m4a     1.9 s two-note door chime, mono AAC 40 kbps, ~8 KB. CC0 1.0 Universal (public domain dedication by Munchor).
