@@ -718,3 +718,19 @@ html[data-r3] .fh-chips,html[data-r3] .fh-find .fh-chips{padding-top:5px;padding
 .dh-items b{font-weight:700}
 @media (prefers-reduced-motion:reduce){.dh-card{transition:none}.dh-card:active{transform:none}}
 .dh-page .btn:not(.ghost){background:var(--r3-pi,var(--btn));color:var(--r3-onp,var(--btnInk));border-color:var(--r3-pi,var(--btn))}   /* the one action looks like Walk in */
+/* booking inside the Neighborhood (booking.js) */
+.bk-form .field{margin-bottom:10px}
+.bk-form .fh-err{min-height:16px;margin:4px 0 0}
+.bk-form input[type=date].input,.bk-form input[type=time].input{min-height:52px}
+.bk-sub{margin:-4px 0 6px}
+.bk-head{display:grid;gap:6px;margin:6px 0 14px}
+.bk-line{margin:12px 0}
+.bk-quote{margin:12px 0;padding:14px;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.bk-quote .fh-bkfacts{margin:10px 0}
+.bk-acts{display:grid;gap:10px;margin-top:8px}
+.bk-acts .btn{min-height:52px;width:100%}
+.bk-pill{flex:none;padding:3px 10px;border-radius:999px;font:700 11px/1.3 var(--body);letter-spacing:1px;text-transform:uppercase;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.bk-pill.act{background:var(--gold);border-color:var(--gold);color:#15120f}
+.bk-pill.done{border-color:var(--gold);color:var(--ink)}
+.bk-pill.off{opacity:.6}
+.bk-form .btn[disabled],.bk-acts .btn[disabled]{opacity:.7;pointer-events:none}

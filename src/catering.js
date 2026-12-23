@@ -68,28 +68,11 @@ if(typeof document!=='undefined'&&document.getElementById){
   };
   window.dotGo=function(btn,i){ const sec=btn.closest('.fh-cat'), track=sec&&sec.querySelector('.fh-evs'), c=track&&track.querySelectorAll('.fh-ev')[i]; if(c) track.scrollTo({left:c.offsetLeft-20,behavior:reduced()?'auto':'smooth'}); };
 
-  /* ---- the Book sheet: shown BEFORE leaving the site ---- */
+  /* ---- the Book sheet: keyboard + focus return (the sheet is built by booking.js) ---- */
   let _opener=null;
   const sheetOpen=()=>document.getElementById('scrim').classList.contains('show');
-  window.bookClose=function(){ closeSheet(); };
-  window.bookOpen=function(sid,pid,opener){
-    const st=DB.stall(sid), k=st&&(st.packages||[]).find(x=>x.productId===pid); if(!k||k.soldOut) return;
-    _opener=opener||null; const n=CROWD.n, plan=crowdPlan(k,n), href=`https://srvd.me/store/${st.liveId}?package=${k.productId}`;
-    const dep=k.depositCents?usd(k.depositCents):'';
-    const pic=k.photo?`<img src="${esc(k.photo)}" alt="" draggable="false">`:logoTile(st,'ev');
-    openSheet(`<div class="fh-bk"><div class="fh-bkpic">${pic}</div>
-      <h2 class="sign fh-bkname" id="bk-title">${esc(k.name)}</h2>
-      <dl class="fh-bkfacts"><div><dt>Guests</dt><dd>${n}${plan.known?` · ${esc(crowdText(k,n))}`:''}</dd></div>${dep?`<div><dt>Deposit</dt><dd>${dep}</dd></div>`:''}<div><dt>Price</dt><dd>${usd(k.priceCents)}${k.perPerson?' per person':''}${k.serves?` · feeds ${k.serves}`:''}</dd></div></dl>
-      <h3 class="fh-bkh">What happens next</h3>
-      <ol class="fh-steps"><li><span>1</span>Pick your date on their page</li><li><span>2</span>${dep?`Pay the ${dep} deposit`:'Send your booking request'}</li><li><span>3</span>They confirm with you</li></ol>
-      <a class="btn fh-bk-go" href="${href}" target="_blank" rel="noopener" onclick="bookContinue(this,event)"><span class="t">Continue to booking</span> ${ic('ext','sm')}</a>
-      <button class="btn ghost fh-bk-no" onclick="bookClose()">Not now</button>
-      <p class="xs muted fh-bknote">Opens their booking page on SRVD in a new tab. The estimate is a guide; the kitchen confirms the price.</p></div>`);
-    const sh=document.getElementById('sheet'); sh.setAttribute('aria-labelledby','bk-title'); sh.removeAttribute('aria-label'); sh.scrollTop=0;
-    setTimeout(()=>{ const g=sh.querySelector('.fh-bk-go'); if(g) g.focus({preventScroll:true}); },60);
-  };
-  window.bookContinue=function(a,e){ if(a.dataset.busy){ e.preventDefault(); return; } a.dataset.busy='1'; a.setAttribute('aria-busy','true'); a.classList.add('busy'); const t=a.querySelector('.t'), was=t.textContent; t.textContent='Opening…';
-    setTimeout(()=>{ if(sheetOpen()&&a.isConnected) closeSheet(); },900); setTimeout(()=>{ delete a.dataset.busy; a.removeAttribute('aria-busy'); a.classList.remove('busy'); if(a.isConnected) t.textContent=was; },3000); };
+  /* the sheet itself (request form, status, payment) lives in booking.js: same backend as SRVD, nothing leaves this site */
+  window.bookOpener=function(o){ _opener=o||null; };
   /* keyboard: Esc closes, Tab stays inside the sheet; focus goes back to the Book button that opened it */
   document.addEventListener('keydown',e=>{ if(!sheetOpen()||!document.querySelector('#sheet .fh-bk')) return;
     if(e.key==='Escape'){ e.preventDefault(); closeSheet(); return; }

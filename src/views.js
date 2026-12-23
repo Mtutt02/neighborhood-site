@@ -103,6 +103,7 @@ function render(){
     else if(route.startsWith('/tray')) view=TrayView();
     else if(route.startsWith('/order/')) view=OrderView(route.split('/')[2]);
     else if(route.startsWith('/messages')&&window.Messages) view=Messages.view();
+    else if(route.startsWith('/booking')&&window.Booking) view=Booking.view(route);
     else if(route.startsWith('/orders')) view=OrdersView();
     else if(route.startsWith('/open')) view=OpenStall();
     else if(route.startsWith('/claim')) view=ClaimView();
@@ -150,6 +151,7 @@ window.accountSheet=function(){
   if(!Auth.user()) return signIn({then:()=>go('#/orders')});
   openSheet(`<div class="fh-auth"><div class="fh-kicker">Signed in</div><div class="sign" style="font-size:24px;word-break:break-all">${esc(Auth.label())}</div>
     <div class="gap16"></div><button class="btn" onclick="closeSheet();go('#/orders')">${ic('receipt','sm')} Your orders</button>
+    <div class="gap8"></div><button class="btn ghost" onclick="closeSheet();go('#/bookings')">${ic('tray','sm')} Your bookings</button>
     <div class="gap8"></div><button class="btn ghost msg-acct" onclick="closeSheet();go('#/messages')">${ic('msg','sm')} Messages<span class="hlp-dot msg-badge" hidden></span></button>
     <div class="gap8"></div>${Auth.bridged?'<p class="muted" style="margin:0">You’re signed in with your Munchor account. To sign out or switch accounts, use Munchor.</p>':`<button class="btn ghost" onclick="Auth.signOut()">${ic('logout','sm')} Sign out</button>`}
     <p class="xs muted" style="margin:14px 0 0">This is your Munchor account. Change your details, payment history or delete the account in Munchor Food Hall: <a href="https://foodhall.munchor.com/account" target="_blank" rel="noopener">foodhall.munchor.com</a>.</p></div>`);
@@ -507,8 +509,8 @@ function fillSocial(root){
     });
   });
 }
-/* Catering & events: the kitchen's packages. Each "Book this" opens that package on SRVD (srvd.me/store/<id>?package=<product>): booking and
-   the deposit happen there, never in a tray here, so there is nothing to double-submit. Not shown for kitchens that are not live yet. */
+/* Catering & events: the kitchen's packages. Each "Book this" opens the request form (booking.js) right here: request, kitchen quote, deposit,
+   all on the same backend as SRVD, never in a tray, so there is nothing to double-submit. Not shown for kitchens that are not live yet. */
 /* catering prices are round numbers: $140, not $140.00 */
 const usd=c=>c%100===0?'$'+(c/100):money(c);
 function cateringPrice(k){ return `${usd(k.priceCents)}${k.perPerson?' per person':''}`; }
@@ -516,11 +518,11 @@ function cateringPrice(k){ return `${usd(k.priceCents)}${k.perPerson?' per perso
    Each Book opens a sheet BEFORE leaving the site (catering.js). Photo = the kitchen's own; no photo = its art tile. */
 function cateringCard(s,{heading=true}={}){
   if(!s||!s.live||!(s.packages||[]).length||!/^[0-9a-f-]{36}$/i.test(String(s.liveId))) return '';
-  const ks=s.packages.slice().sort((a,b)=>(a.soldOut?1:0)-(b.soldOut?1:0)), many=ks.length>1, shown=ks.slice(0,6), base=`https://srvd.me/store/${s.liveId}`;
+  const ks=s.packages.slice().sort((a,b)=>(a.soldOut?1:0)-(b.soldOut?1:0)), many=ks.length>1, shown=ks.slice(0,24);
   const art=(k,cls)=>k.video?`<span class="fh-pic ${cls}"><video class="hv-clip" src="${esc(k.video)}"${k.photo?` poster="${esc(k.photo)}"`:''} muted loop playsinline preload="none" aria-label="${esc(k.name)}"></video></span>`:k.photo?`<span class="fh-pic ${cls}"><img src="${esc(k.photo)}" alt="" loading="lazy" draggable="false"></span>`:logoTile(s,cls);
   const facts=k=>`<span class="fh-pkgfacts"><em class="fh-pkgprice">${usd(k.priceCents)}</em>${k.perPerson?'<span class="sm fh-pkgper">per person</span>':''}${k.serves?`<span class="fh-feeds">Feeds ${k.serves}</span>`:''}</span>`;
   const bookBtn=(k,extra='')=>k.soldOut?'<span class="sm fh-pkgout">Not taking bookings right now</span>'
-    :`<button class="btn fh-book-this${extra}" onclick="bookOpen('${s.id}','${k.productId}',this)" aria-haspopup="dialog" aria-label="Book ${esc(k.name)}${k.depositCents?', '+usd(k.depositCents)+' deposit':''}. Opens a summary first."><span class="t">${k.depositCents?`Book · ${usd(k.depositCents)} deposit`:'Book this package'}</span></button>`;
+    :`<button class="btn fh-book-this${extra}" onclick="bookOpen('${s.id}','${k.productId}',this)" aria-haspopup="dialog" aria-label="Book ${esc(k.name)}${k.depositCents?', '+usd(k.depositCents)+' deposit':''}. Opens the booking request."><span class="t">${k.depositCents?`Book · ${usd(k.depositCents)} deposit`:'Book this package'}</span></button>`;
   const card=(k,i)=>`<article class="fh-ev${k.soldOut?' gone':''}" style="--i:${i}" role="group" aria-roledescription="slide" aria-label="${i+1} of ${shown.length}: ${esc(k.name)}" data-pid="${k.productId}">
       ${art(k,'ev')}<span class="fh-fit" hidden>${ic('check','xs')} Fits your group</span>
       <div class="fh-evbody"><h3 class="fh-evname">${esc(k.name)}</h3>${facts(k)}
@@ -532,10 +534,9 @@ function cateringCard(s,{heading=true}={}){
       <span class="ctl"><button class="dn" aria-label="Fewer guests" onclick="crowdBump(-1)">${ic('minus')}</button><span role="spinbutton" tabindex="0" aria-label="Guests" aria-valuemin="${CROWD.min}" aria-valuemax="${CROWD.max}" aria-valuenow="${CROWD.n}" onkeydown="crowdKey(event)" class="n">${CROWD.n}</span><button class="up" aria-label="More guests" onclick="crowdBump(1)">${ic('plus')}</button></span>
       <span class="sm fh-crowd-note">Estimate only. The kitchen confirms the price.</span></div>`;
   const dots=many&&shown.length>1?`<div class="fh-dots" role="group" aria-label="Choose a package">${shown.map((k,i)=>`<button aria-label="Package ${i+1} of ${shown.length}: ${esc(k.name)}" aria-current="${i===0}" onclick="dotGo(this,${i})"></button>`).join('')}</div>`:'';
-  return `<section class="fh-cat" aria-label="Catering and events" data-stall="${s.id}">${heading?`<div class="fh-kicker">Catering &amp; events</div><div class="sign" style="font-size:22px">Book ahead for a crowd</div><p class="sm fh-catnote">Opens their booking page. Pay the deposit there.</p>`:''}
+  return `<section class="fh-cat" aria-label="Catering and events" data-stall="${s.id}">${heading?`<div class="fh-kicker">Catering &amp; events</div><div class="sign" style="font-size:22px">Book ahead for a crowd</div><p class="sm fh-catnote">Request your date here. Pay the deposit here once the kitchen confirms. Munchor holds it until after your event.</p>`:''}
     ${stepper}
     ${many?`<div class="fh-evs" role="region" aria-roledescription="carousel" aria-label="Catering packages" tabindex="0">${shown.map(card).join('')}</div>${dots}`:ks.map(row).join('')}
-    ${ks.length>shown.length?`<a class="btn ghost sm fh-seeall" href="${base}" target="_blank" rel="noopener">See all ${ks.length} packages ${ic('ext','sm')}</a>`:''}</section>`;
 }
 function cateringTease(s){
   const ks=hasCatering(s)?s.packages.filter(k=>!k.soldOut):[]; if(!ks.length) return '';
