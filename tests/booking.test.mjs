@@ -28,3 +28,5 @@ test('only the existing backend is called (no new endpoints)',()=>{ const calls=
   for(const c of calls) assert.ok(allowed.has(c),c); });
 test('every script the page loads still compiles (a template literal cut in half once blanked the whole app)',()=>{
   for(const f of fs.readdirSync(new URL('../src/',import.meta.url)).filter(n=>/\.js$/.test(n)&&n!=='sw.js')) new vm.Script(fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),{filename:f}); });
+
+test('Message the kitchen reuses the existing chat (Help.openThread on the booking conversation), no new table or function',()=>{ assert.match(src,/Help\.openThread\(\{orderId:r\.id,kind:'driver'/); assert.match(src,/conv:r\.conversation_id/); });

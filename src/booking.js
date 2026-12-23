@@ -156,8 +156,11 @@ const Booking=(()=>{
     else if(s.key==='released'){ note=`<p class="muted bk-line">Paid out to ${who}. Thank you for booking on Munchor.</p>`; }
     else if(s.key==='disputed'){ note=`<p class="muted bk-line">This booking is in review. Munchor is holding the payment until it’s sorted.</p>`; }
     else { note=`<p class="muted bk-line">This booking is closed${s.key==='canceled'?', and any refund follows the cancellation terms':''}.</p>`; }
-    return `<div class="bk-head"><div class="fh-kicker">Catering booking</div><div class="sign" style="font-size:28px">${who}</div><div>${pill(s)}</div></div>${facts}${note}<div class="fh-err" id="bk_err" role="alert"></div><div class="bk-acts">${act}</div>`;
+    return `<div class="bk-head"><div class="fh-kicker">Catering booking</div><div class="sign" style="font-size:28px">${who}</div><div>${pill(s)}</div></div>${facts}${note}<div class="fh-err" id="bk_err" role="alert"></div><div class="bk-acts">${act}${r.conversation_id?`<button class="btn ghost" onclick="Booking.msg('${r.id}')"><span class="t">Message ${who}</span></button>`:''}</div>`;
   }
+  /* "Message the kitchen": the SAME chat the order Help sheet and Messages use (messages by conversation); the thread is the booking's own conversation */
+  function msg(id){ const r=list.find(x=>x.id===id); if(!r||!r.conversation_id||!BK_UUID.test(r.conversation_id)) return;
+    if(window.Help) Help.openThread({orderId:r.id,kind:'driver',kitchen:kitchenName(r),driver:kitchenName(r),conv:r.conversation_id,live:true,kicker:'Booking · '+kitchenName(r)}); }
   function paintDetail(id){ const r=list.find(x=>x.id===id), w=document.getElementById('bk_detail'); if(w&&r) w.innerHTML=detailBody(r); }
   function view(route){
     const id=(route.split('/')[2]||'').split('?')[0];
@@ -187,7 +190,7 @@ const Booking=(()=>{
       toast(kind==='accept'?'Quote accepted':kind==='withdraw'?'Request closed':kind==='release'?'Payment released':'Booking canceled');
     }catch(e){ fail('No connection. Check your signal and try again.'); }
   }
-  return {open,set,send,view,act,load,_state:()=>({list,pays})};
+  return {open,set,send,view,act,msg,load,_state:()=>({list,pays})};
 })();
 window.Booking=Booking;
 /* every "Book this package" button lands here (catering.js bookOpen is kept as a thin alias) */

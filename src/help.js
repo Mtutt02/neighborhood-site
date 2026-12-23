@@ -55,7 +55,7 @@ function stop(){
 function openThread(x){
   if(!Auth.user()){ signIn({then:()=>openThread(x)}); return; }
   stop();
-  H={id:x.orderId,view:x.kind,ext:{kitchen:x.kitchen||'the kitchen',driver:x.driver||'',live:x.live!==false},msgs:{kitchen:[],driver:[]},conv:x.conv||null,claim:null,unread:0,busy:false,sending:false,err:'',reportReason:'',reportDone:false};
+  H={id:x.orderId,view:x.kind,ext:{kitchen:x.kitchen||'the kitchen',driver:x.driver||'',live:x.live!==false,kicker:x.kicker||''},msgs:{kitchen:[],driver:[]},conv:x.conv||null,claim:null,unread:0,busy:false,sending:false,err:'',reportReason:'',reportDone:false};
   show(x.kind);
   if(window.visualViewport){ visualViewport.addEventListener('resize',fit); visualViewport.addEventListener('scroll',fit); }
 }
@@ -181,7 +181,7 @@ async function cancel(){
 /* ----- the two message threads ----- */
 function chatHtml(kind){
   const who=kind==='driver'?driverName():kitchenName();
-  return `<div class="hlp hlp-chat" data-v="${kind}">${bar(who,kind==='driver'?'Your driver · '+shortNo(H.id):'Order '+shortNo(H.id))}
+  return `<div class="hlp hlp-chat" data-v="${kind}">${bar(who,H.ext&&H.ext.kicker?H.ext.kicker:kind==='driver'?'Your driver · '+shortNo(H.id):'Order '+shortNo(H.id))}
     <div class="hlp-msgs" id="hl_list" role="log" aria-live="polite" aria-label="Messages with ${esc(who)}"></div>
     <div class="hlp-chips" id="hl_chips"></div>
     <div class="hlp-err" id="hl_err" role="alert" hidden></div>
