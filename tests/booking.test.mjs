@@ -30,3 +30,4 @@ test('every script the page loads still compiles (a template literal cut in half
   for(const f of fs.readdirSync(new URL('../src/',import.meta.url)).filter(n=>/\.js$/.test(n)&&n!=='sw.js')) new vm.Script(fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),{filename:f}); });
 
 test('Message the kitchen reuses the existing chat (Help.openThread on the booking conversation), no new table or function',()=>{ assert.match(src,/Help\.openThread\(\{orderId:r\.id,kind:'driver'/); assert.match(src,/conv:r\.conversation_id/); });
+test('index.html loads each script once (a doubled catering.js redeclared CROWD and broke the page)',()=>{ const h=fs.readFileSync(new URL('../src/index.html',import.meta.url),'utf8'); const s=[...h.matchAll(/<script src="(\/[^"?]+)/g)].map(m=>m[1]); assert.equal(new Set(s).size,s.length); for(const f of ['booking.js','hood-sections.js']) assert.ok(s.includes('/'+f),f); });
