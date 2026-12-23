@@ -154,9 +154,10 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 
 /* ---------- is the kitchen taking orders right now? (store_order_status, readable signed out) ---------- */
 const OpenNow={by:{},
-  async get(storeId){
-    const c=this.by[storeId]; if(c&&Date.now()-c.at<60000) return c.v;
-    try{ const {data,error}=await sb.rpc('store_order_status',{p_store:storeId,p_channel:'pickup'}); if(error) throw error; this.by[storeId]={v:data,at:Date.now()}; return data; }
+  /* channel: a delivery-only kitchen (a caterer that drops off) is judged on delivery; its pickup channel is switched off, which read as "Coming soon" (K tg 16575) */
+  async get(storeId,channel='pickup'){
+    const key=channel==='pickup'?storeId:storeId+':'+channel, c=this.by[key]; if(c&&Date.now()-c.at<60000) return c.v;
+    try{ const {data,error}=await sb.rpc('store_order_status',{p_store:storeId,p_channel:channel==='delivery'?'delivery':'pickup'}); if(error) throw error; this.by[key]={v:data,at:Date.now()}; return data; }
     catch(e){ return null; }
   },
   text(st){

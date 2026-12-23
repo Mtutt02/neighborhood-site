@@ -517,7 +517,7 @@ function cateringPrice(k){ return `${usd(k.priceCents)}${k.perPerson?' per perso
 function cateringCard(s,{heading=true}={}){
   if(!s||!s.live||!(s.packages||[]).length||!/^[0-9a-f-]{36}$/i.test(String(s.liveId))) return '';
   const ks=s.packages.slice().sort((a,b)=>(a.soldOut?1:0)-(b.soldOut?1:0)), many=ks.length>1, shown=ks.slice(0,6), base=`https://srvd.me/store/${s.liveId}`;
-  const art=(k,cls)=>k.photo?`<span class="fh-pic ${cls}"><img src="${esc(k.photo)}" alt="" loading="lazy" draggable="false"></span>`:logoTile(s,cls);
+  const art=(k,cls)=>k.video?`<span class="fh-pic ${cls}"><video class="hv-clip" src="${esc(k.video)}"${k.photo?` poster="${esc(k.photo)}"`:''} muted loop playsinline preload="none" aria-label="${esc(k.name)}"></video></span>`:k.photo?`<span class="fh-pic ${cls}"><img src="${esc(k.photo)}" alt="" loading="lazy" draggable="false"></span>`:logoTile(s,cls);
   const facts=k=>`<span class="fh-pkgfacts"><em class="fh-pkgprice">${usd(k.priceCents)}</em>${k.perPerson?'<span class="sm fh-pkgper">per person</span>':''}${k.serves?`<span class="fh-feeds">Feeds ${k.serves}</span>`:''}</span>`;
   const bookBtn=(k,extra='')=>k.soldOut?'<span class="sm fh-pkgout">Not taking bookings right now</span>'
     :`<button class="btn fh-book-this${extra}" onclick="bookOpen('${s.id}','${k.productId}',this)" aria-haspopup="dialog" aria-label="Book ${esc(k.name)}${k.depositCents?', '+usd(k.depositCents)+' deposit':''}. Opens a summary first."><span class="t">${k.depositCents?`Book · ${usd(k.depositCents)} deposit`:'Book this package'}</span></button>`;
@@ -703,7 +703,7 @@ function StallView(id){
       ${srvdLinks(s)}
       <div style="height:130px"></div>
     </div>`, trayBar());
-  v._after=view=>{ if(s.live&&Drops) Drops.get(s.liveId).then(r=>{ if(r.changed&&location.hash.includes(id)) render(); }); mountBook(view); mountCat(view); fillTruckOrders(view); Status.load(); menuJump(view); if(s.live) (fillSocial(view),OpenNow.get(s.liveId)).then(st=>{ const t=OpenNow.text(st), n=view.querySelector('#opennow'); if(n&&t){ n.hidden=false; n.innerHTML=`${ic('clock','sm')}<span>${s.service?'Booking open. Pick a package to check your date.':esc(t)+'. You can still look; checkout opens when they do.'}</span>`; } }); };
+  v._after=view=>{ if(s.live&&Drops) Drops.get(s.liveId).then(r=>{ if(r.changed&&location.hash.includes(id)) render(); }); mountBook(view); mountCat(view); fillTruckOrders(view); Status.load(); menuJump(view); if(s.live) (fillSocial(view),OpenNow.get(s.liveId,s.delivery&&!s.pickup?'delivery':'pickup')).then(st=>{ const t=OpenNow.text(st), n=view.querySelector('#opennow'); if(n&&t){ n.hidden=false; n.innerHTML=`${ic('clock','sm')}<span>${s.service?'Booking open. Pick a package to check your date.':esc(t)+'. You can still look; checkout opens when they do.'}</span>`; } }); };
   return v;
 }
 

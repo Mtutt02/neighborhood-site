@@ -327,7 +327,7 @@ function liveStall(s){
     place:truck?'trucks':s.store_kind==='restaurant'?'restaurants':s.store_kind==='retail'?'retail':'hall',stall:munchor?'truck_munchor':pick?pick:truck?['truck','truck_b','truck_c'][h%3]:s.store_kind==='restaurant'?(isPopup(s)?'row_inside':'row_downtown'):styleFor({cuisine:cats.length?titleCase(cats[0]):'',cats,name:s.name,story:s.bio||''},h),
     brand:BRANDS[h%BRANDS.length],logo:s.avatar_url||'',
     /* the cover photo (not a video cover): a dish with no photo shows the store's own food (r3-menu.js storePic, hub #1397) */
-    cover:s.cover_type==='video'||/\.(mp4|mov|webm|m3u8)(\?|$)/i.test(s.cover_url||'')?'':(/^https:\/\//i.test(s.cover_url||'')?s.cover_url:''),story:s.bio||'',area:s.public_area||'',wait:15,picked:!!pick,types,
+    cover:s.cover_type==='video'||/\.(mp4|mov|webm|m3u8)(\?|$)/i.test(s.cover_url||'')?'':(/^https:\/\//i.test(s.cover_url||'')?s.cover_url:''),coverVideo:(s.cover_type==='video'||/\.(mp4|mov|webm)(\?|$)/i.test(s.cover_url||''))&&/^https:\/\//i.test(s.cover_url||'')&&/\.(mp4|webm)(\?|$)/i.test(s.cover_url)?s.cover_url:'',story:s.bio||'',area:s.public_area||'',wait:15,picked:!!pick,types,
     /* the public (approximate) pin and delivery reach, for "near you" (near.js) */
     lat:isFinite(parseFloat(s.public_lat))?parseFloat(s.public_lat):undefined,lng:isFinite(parseFloat(s.public_lng))?parseFloat(s.public_lng):undefined,radius:Number(s.delivery_radius_mi)||6,
     reveal:['public','on_paid','on_ready'].includes(s.location_reveal)?s.location_reveal:'on_ready',
@@ -368,7 +368,7 @@ function packageOf(p,x,httpsOnly,now){
   const raw=String(p.description||''), perPerson=/^Package\s*·\s*per person/i.test(raw);
   const body=raw.replace(/^Package[^\n—]*—?\s*/,'').split('\n')[0].trim().slice(0,140);   /* the "[pkg]" marker and the legacy prefix are plumbing: never shown */
   const sv=Number(x&&x.serves);
-  return {id:'pk_'+p.id,productId:p.id,stallId:'live_'+p.store_id,name:String(p.name||'').replace('[pkg]','').trim().slice(0,80),priceCents:p.price_cents,desc:body,photo:httpsOnly(p.image_url),
+  return {id:'pk_'+p.id,productId:p.id,stallId:'live_'+p.store_id,name:String(p.name||'').replace('[pkg]','').trim().slice(0,80),priceCents:p.price_cents,desc:body,photo:httpsOnly(p.image_url),video:/\.(mp4|webm)(\?|$)/i.test(String(x&&x.video_url||''))?httpsOnly(x.video_url):'',
     serves:sv>0?Math.floor(sv):0,perPerson,depositCents:Number(x&&x.deposit_cents)>0&&Number(x.deposit_cents)<p.price_cents?Number(x.deposit_cents):0,
     soldOut:p.available===false||!!(p.unavailable_until&&Date.parse(p.unavailable_until)>now)};
 }
@@ -403,7 +403,7 @@ async function loadLive(){
     const hideP=fetchPages(`${LIVE.url}/rest/v1/stores?select=id,hide_sold_out&is_active=eq.true&hide_sold_out=eq.true&order=id`,h,{strict:false}).catch(()=>[]);
     /* catering packages (is_package, 0247) and pre-order dates (0502) are asked separately and fail-open, like hide_sold_out:
        the plate query below is untouched, so a database without these columns just shows every dish as a dish, as before */
-    const pkgP=fetch(`${LIVE.url}/rest/v1/products?select=id,is_package,serves,deposit_cents&or=(is_package.eq.true,name.ilike.*%5Bpkg%5D*,description.ilike.Package*)`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+    const pkgP=fetch(`${LIVE.url}/rest/v1/products?select=id,is_package,serves,deposit_cents,video_url&or=(is_package.eq.true,name.ilike.*%5Bpkg%5D*,description.ilike.Package*)`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     const preP=fetch(`${LIVE.url}/rest/v1/products?select=id,preorder_ready_at,preorder_cutoff_at&preorder=eq.true`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     /* Restaurant Row restaurants their owners published (0492). Fail-open: a database without the function just has none. */
     /* owner-picked stall looks (0493). Fail-open: a database without the function just means automatic looks. */
