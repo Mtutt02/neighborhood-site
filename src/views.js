@@ -45,6 +45,8 @@ function stallPic(s,cls=''){
 }
 function foodPic(d,cls=''){
   const s=DB.stall(d.stallId);
+  /* the owner's clip for this dish (products.video_url): muted, looping, plays only while on screen (hood-video.js clips); the photo is its poster and its fallback */
+  if(d.video) return `<span class="fh-pic ${cls}"><video class="hv-clip" src="${esc(d.video)}"${d.photo?` poster="${esc(d.photo)}"`:''} muted loop playsinline preload="none" aria-label="${esc(d.name)}"></video></span>`;
   return d.photo?`<span class="fh-pic ${cls}"><img src="${esc(d.photo)}" alt="${esc(d.name)} from ${esc(s?s.name:'')}" loading="lazy" draggable="false"></span>`:logoTile(s,cls);
 }
 const initials=s=>(s||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
