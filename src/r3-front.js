@@ -214,7 +214,7 @@ function openFlyer(s,F,id,start){
 }
 function build(bay){
   const id=bay.dataset.id, s=id&&DB.stall(id); if(!s||!isId(id)||!s.live||s.unclaimed) return;
-  if(s.place!=='hall'&&!(s.place==='restaurants'&&featFlyer(s))) return;   /* Restaurant Row only gets the menu card of a kitchen that has a flyer; nothing else on that row changes */
+  if(s.place!=='hall') return;   /* K 12-22 (tg 16340): Restaurant Row shows no menu card at the door; the store card and Order button still reach the menus */
   if(tried.has(bay)) return; tried.add(bay);   /* a stall with no dish and no distance is left byte-for-byte as it was: no attribute is written to it */
   addPill(bay,s);
   const F=featOf(s), FD=F&&(F.kind==='hot'||F.kind==='best')&&F.productId?(DB.dishes(s.id)||[]).find(x=>x&&x.productId===F.productId&&!x.soldOut&&okPhoto(x.photo)):null, FL=F&&!FD?F:null;   /* featured: her hot / best dish goes through the dish plate below; a flyer or drop flyer fills the plate */
