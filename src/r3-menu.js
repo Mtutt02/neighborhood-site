@@ -118,7 +118,7 @@ function listHtml(P){
 }
 function sheetHtml(P,i){
   const it=P.items[i], d=it.d, ok=canBuy(P,d), why=closedWhy(P,d), n=P.items.length;
-  return `<div class="r3-sh r3m-dsh" data-i="${i}"><div class="r3m-dpic${d.photo?'':' none'}${vesPic(d,P.s,128)?' v':''}">${vesPic(d,P.s,128)||picHtml(d,P.s,true)}</div>
+  return `<div class="r3-sh r3m-dsh" data-i="${i}"><div class="r3m-dpic${d.photo?'':' none'}${vesPic(d,P.s,128)?' v':''}">${vesPic(d,P.s,128)||picHtml(d,P.s,true)}${d.video?`<video class="r3m-clip" src="${esc(d.video)}"${d.photo?` poster="${esc(d.photo)}"`:''} muted loop playsinline autoplay aria-label="${esc(d.name)}"></video>`:''}</div>
     <div class="r3-eb">${esc(P.cats?P.secs[it.si].name+' · ':'')}${esc(P.s.name)}</div>
     <div class="r3-top"><div class="grow"><div class="r3-h">${esc(d.name)}</div></div>${d.priceCents==null?'':`<div class="r3-price">${money(d.priceCents)}</div>`}</div>
     ${d.desc?`<p class="r3-p">${esc(d.desc)}</p>`:'<p class="r3-p mute">The kitchen has not added a description yet.</p>'}
