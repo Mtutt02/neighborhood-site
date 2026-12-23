@@ -26,3 +26,5 @@ test('no booking code sends the customer to srvd.me, and the old wording is gone
   const views=fs.readFileSync(new URL('../src/views.js',import.meta.url),'utf8'); assert.match(views,/Booking\.view\(route\)/); });
 test('only the existing backend is called (no new endpoints)',()=>{ const calls=[...src.matchAll(/(?:rpc\('|\},')([a-z_-]+)'/g)].map(m=>m[1]); const allowed=new Set(['create_conversation','create_booking_request','respond_booking_request','booking-checkout','booking-release','booking-cancel']);
   for(const c of calls) assert.ok(allowed.has(c),c); });
+test('every script the page loads still compiles (a template literal cut in half once blanked the whole app)',()=>{
+  for(const f of fs.readdirSync(new URL('../src/',import.meta.url)).filter(n=>/\.js$/.test(n)&&n!=='sw.js')) new vm.Script(fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),{filename:f}); });
