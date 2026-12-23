@@ -12,7 +12,7 @@ function cover(v,s){
 }
 function clips(v){
   const list=qa('video.hv-clip',v); if(!list.length) return;
-  list.forEach(c=>{ c.muted=true; c.addEventListener('error',()=>{ const p=c.closest('.fh-pic'); if(c.poster&&p){ p.innerHTML=`<img src="${c.poster}" alt="" loading="lazy" draggable="false">`; } else c.remove(); },{once:true}); });
+  list.forEach(c=>{ c.muted=true; c.addEventListener('error',()=>{ const p=c.closest('.fh-pic'); if(c.poster&&p){ const im=document.createElement('img'); im.src=c.poster; im.alt=''; im.loading='lazy'; im.draggable=false; c.replaceWith(im); } else c.remove(); },{once:true}); });
   if(still()||!window.IntersectionObserver) return;
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.target.isConnected){ io.unobserve(e.target); return; } if(e.isIntersecting) e.target.play().catch(()=>{}); else e.target.pause(); }),{threshold:.35});
   list.forEach(c=>io.observe(c));
