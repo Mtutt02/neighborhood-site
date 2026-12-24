@@ -401,6 +401,8 @@ async function loadLive(){
     /* the owner's "hide sold-out items" choice (0485): asked separately and fail-open, so a database
        without the column (or a slow answer) just shows sold-out dishes at the bottom, as before */
     const hideP=fetchPages(`${LIVE.url}/rest/v1/stores?select=id,hide_sold_out&is_active=eq.true&hide_sold_out=eq.true&order=id`,h,{strict:false}).catch(()=>[]);
+    /* the owner's "Quote requests" switch (SRVD Neighborhood storefront editor): shows Request a quote. Fail-open and off by default: a database without the column just has no button */
+    const quoteP=fetch(`${LIVE.url}/rest/v1/stores_public?select=id&is_active=eq.true&accepts_quote_requests=eq.true`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     /* catering packages (is_package, 0247) and pre-order dates (0502) are asked separately and fail-open, like hide_sold_out:
        the plate query below is untouched, so a database without these columns just shows every dish as a dish, as before */
     const pkgP=fetch(`${LIVE.url}/rest/v1/products?select=id,is_package,serves,deposit_cents,video_url&or=(is_package.eq.true,name.ilike.*%5Bpkg%5D*,description.ilike.Package*)`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
@@ -441,6 +443,7 @@ async function loadLive(){
       isActive:m.is_active!==false,scheduleMode:m.schedule_mode==='scheduled'?'scheduled':'always',scheduleDays:Array.isArray(m.schedule_days)?m.schedule_days.map(Number):[],scheduleStart:m.schedule_start||'',scheduleEnd:m.schedule_end||''}));
     stalls.forEach(st=>{ st.menus=menus.filter(m=>m.stallId===st.id); });
     const hiding=new Set((await hideP).map(x=>x&&x.id)); stalls.forEach(st=>{ st.hideSoldOut=hiding.has(st.liveId); });
+    { const qs=await quoteP; const quoting=new Set((Array.isArray(qs)?qs:[]).map(x=>x&&x.id)); stalls.forEach(st=>{ st.acceptsQuotes=quoting.has(st.liveId); }); }
     const fin=n=>typeof n==='number'&&isFinite(n);
     stalls.forEach(st=>{ const p=(Array.isArray(sl)?sl:[]).find(x=>x.store_id===st.liveId&&x.exact_address);
       st.pickupSpot=p&&st.reveal==='public'?{label:String(p.label||'').slice(0,80),address:String(p.exact_address).slice(0,240),meetup:p.kind==='meetup'}:null; });

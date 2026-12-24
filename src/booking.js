@@ -28,6 +28,7 @@ function bkValidate(f,today){
 }
 /* what the kitchen reads first (the RPC needs 10+ characters; SRVD's package request starts the same way: "Package: <name> (<price>).") */
 function bkDetails(k,v){
+  if(k.quote) return `Quote request: a custom quote, no package picked. ${v.guests} guests.${v.note?' '+v.note:''}`.slice(0,1000);
   const price=k.priceCents!=null?` (${bkUsd(k.priceCents)}${k.perPerson?' per person':''})`:'';
   return `Package: ${k.name}${price}. ${v.guests} guests.${v.note?' '+v.note:''}`.slice(0,1000);
 }
@@ -57,13 +58,16 @@ const Booking=(()=>{
   let draft=null, sending=false, list=[], state='idle', pays={}, kitchens={}, timer=0;
   const REQ_COLS='id,status,client_id,pro_id,conversation_id,event_type,event_date,event_time,location,guests,details,quote_cents,quote_note,deposit_pct,balance_due_days_before,cancellation_policy,created_at';
   const kitchenName=r=>(kitchens[r.pro_id]&&kitchens[r.pro_id].name)||'The kitchen';
-  const pkgName=r=>{ const m=/^Package:\s*(.+?)(?:\s\([^)]*\))?\.\s/.exec(r.details||''); return m?m[1]:(r.event_type||'Catering'); };
+  const pkgName=r=>{ if(/^Quote request/.test(r.details||'')) return 'Quote request'; const m=/^Package:\s*(.+?)(?:\s\([^)]*\))?\.\s/.exec(r.details||''); return m?m[1]:(r.event_type||'Catering'); };
   const err=(id,msg)=>{ const e=document.getElementById(id); if(e) e.textContent=msg||''; };
   const busy=(b,on,label)=>{ if(!b) return; b.disabled=!!on; b.setAttribute('aria-busy',on?'true':'false'); if(label!=null){ const t=b.querySelector('.t'); (t||b).textContent=label; } };
 
   /* ---- step 1: the request form, in a sheet ---- */
+  /* "Request a quote" (the owner's setting, SRVD "Quote requests") opens this same form with no package: pid 'quote' */
+  const QUOTE={productId:'quote',name:'Custom quote',priceCents:null,quote:true};
+  const pkgFor=(st,pid)=>pid==='quote'?(st&&st.acceptsQuotes?QUOTE:null):st&&(st.packages||[]).find(x=>x.productId===pid);
   function open(sid,pid,opener){
-    const st=DB.stall(sid), k=st&&(st.packages||[]).find(x=>x.productId===pid); if(!k||k.soldOut) return;
+    const st=DB.stall(sid), k=pkgFor(st,pid); if(!k||k.soldOut) return;
     if(!draft||draft.pid!==pid) draft={sid,pid,f:{date:'',time:'',where:'',note:'',guests:String(CROWD.n)}};
     if(window.bookOpener) bookOpener(opener);
     paintForm(st,k);
@@ -71,8 +75,8 @@ const Booking=(()=>{
   function paintForm(st,k){
     const f=draft.f, dep=k.depositCents?usd(k.depositCents):'', pic=k.photo?`<img src="${esc(k.photo)}" alt="" draggable="false">`:logoTile(st,'ev'), today=bkIso(new Date());
     openSheet(`<div class="fh-bk bk-form"><div class="fh-bkpic">${pic}</div>
-      <h2 class="sign fh-bkname" id="bk-title">${esc(k.name)}</h2>
-      <p class="sm muted bk-sub">${esc(st.name)} · ${usd(k.priceCents)}${k.perPerson?' per person':''}${k.serves?` · feeds ${k.serves}`:''}${dep?` · ${dep} deposit`:''}</p>
+      <h2 class="sign fh-bkname" id="bk-title">${k.quote?'Request a quote':esc(k.name)}</h2>
+      <p class="sm muted bk-sub">${k.quote?`${esc(st.name)} · tell them about your event and they send you a price`:`${esc(st.name)} · ${usd(k.priceCents)}${k.perPerson?' per person':''}${k.serves?` · feeds ${k.serves}`:''}${dep?` · ${dep} deposit`:''}`}</p>
       <div class="field"><label for="bk_date">Event date</label><input class="input" id="bk_date" type="date" min="${today}" value="${esc(f.date)}" oninput="Booking.set('date',this.value)" aria-describedby="bk_e_date"><div class="fh-err" id="bk_e_date" role="alert"></div></div>
       <div class="field"><label for="bk_time">Start time</label><input class="input" id="bk_time" type="time" value="${esc(f.time)}" oninput="Booking.set('time',this.value)" aria-describedby="bk_e_time"><div class="fh-err" id="bk_e_time" role="alert"></div></div>
       <div class="field"><label for="bk_where">Event address</label><input class="input" id="bk_where" autocomplete="street-address" placeholder="Street, city, ZIP" value="${esc(f.where)}" oninput="Booking.set('where',this.value)" aria-describedby="bk_e_where"><div class="fh-err" id="bk_e_where" role="alert"></div></div>
@@ -86,7 +90,7 @@ const Booking=(()=>{
   function set(key,val){ if(draft) draft.f[key]=val; }
   async function me(){ const u=Auth.user(); return u&&u.id; }
   async function send(btn){
-    if(sending||!draft) return; const st=DB.stall(draft.sid), k=st&&(st.packages||[]).find(x=>x.productId===draft.pid); if(!k) return;
+    if(sending||!draft) return; const st=DB.stall(draft.sid), k=pkgFor(st,draft.pid); if(!k) return;
     const c=bkValidate(draft.f); ['date','time','where','guests','note'].forEach(n=>err('bk_e_'+n,c.errs[n]||''));
     if(!c.ok){ const first=Object.keys(c.errs)[0], el=document.getElementById('bk_'+first); if(el) el.focus(); return; }
     if(!Auth.user()) return signIn({title:'Sign in to book',lead:'Use your Munchor account, the same one as Munchor and Food Hall. Your request is saved; we send it right after you sign in.',then:()=>{ paintForm(st,k); setTimeout(()=>send(),80); }});

@@ -536,9 +536,9 @@ function cateringCard(s,{heading=true}={}){
       <span class="ctl"><button class="dn" aria-label="Fewer guests" onclick="crowdBump(-1)">${ic('minus')}</button><span role="spinbutton" tabindex="0" aria-label="Guests" aria-valuemin="${CROWD.min}" aria-valuemax="${CROWD.max}" aria-valuenow="${CROWD.n}" onkeydown="crowdKey(event)" class="n">${CROWD.n}</span><button class="up" aria-label="More guests" onclick="crowdBump(1)">${ic('plus')}</button></span>
       <span class="sm fh-crowd-note">Estimate only. The kitchen confirms the price.</span></div>`;
   const dots=many&&shown.length>1?`<div class="fh-dots" role="group" aria-label="Choose a package">${shown.map((k,i)=>`<button aria-label="Package ${i+1} of ${shown.length}: ${esc(k.name)}" aria-current="${i===0}" onclick="dotGo(this,${i})"></button>`).join('')}</div>`:'';
-  return `<section class="fh-cat" aria-label="Catering and events" data-stall="${s.id}">${heading?`<div class="fh-kicker">Catering &amp; events</div><div class="sign" style="font-size:22px">Book ahead for a crowd</div><p class="sm fh-catnote">Request your date here. Pay the deposit here once the kitchen confirms. Munchor holds it until after your event.</p>`:''}
-    ${stepper}
-    ${many?`<div class="fh-evs" role="region" aria-roledescription="carousel" aria-label="Catering packages" tabindex="0">${shown.map(card).join('')}</div>${dots}`:ks.map(row).join('')}</section>`;
+  return `<section class="fh-cat" aria-label="Catering and events" data-stall="${s.id}">${heading?`<div class="sign" style="font-size:22px">Catering packages</div><p class="sm fh-catnote">Pick a package, send your date. You pay the deposit here once the kitchen confirms.</p>`:''}
+    ${many?`<div class="fh-evs" role="region" aria-roledescription="carousel" aria-label="Catering packages" tabindex="0">${shown.map(card).join('')}</div>${dots}`:ks.map(row).join('')}
+    ${stepper}</section>`;
 }
 function cateringTease(s){
   const ks=hasCatering(s)?s.packages.filter(k=>!k.soldOut):[]; if(!ks.length) return '';
