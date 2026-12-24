@@ -100,13 +100,13 @@ const DB = (()=>{
       story:'Big bowls, bright greens, juices pressed to order.'},
     {id:'fryday',brand:'#6e1f24',name:'Fry Day',cuisine:'Burgers',cook:'The Fry Day crew',kind:'restaurant',place:'restaurants',stall:'row_standalone',wait:10,
       story:'Smash burgers, fries cut in-house, shakes thick enough to need a spoon.'},
-    {id:'lupita',brand:'#1f5a52',name:'Taquería Lupita',cuisine:'Tacos',cook:'Lupita',kind:'truck',place:'trucks',stall:'truck',wait:8,
+    {id:'lupita',brand:'#1f5a52',name:'Taquería Lupita',cuisine:'Tacos',cook:'Lupita',kind:'truck',place:'restaurants',stall:'truck',wait:8,
       story:'Street tacos from the window, tortillas pressed to order, salsa roja made every morning.'},
-    {id:'wingwagon',brand:'#151515',name:'The Wing Wagon',cuisine:'Wings & fries',cook:'Andre',kind:'truck',place:'trucks',stall:'truck_b',wait:12,
+    {id:'wingwagon',brand:'#151515',name:'The Wing Wagon',cuisine:'Wings & fries',cook:'Andre',kind:'truck',place:'restaurants',stall:'truck_b',wait:12,
       story:'Smoked, then fried. Twelve sauces, one rule: napkins are free.'},
-    {id:'munchortruck',brand:'#121112',logo:'/img/logo-munchor-1124.png',name:'The Munchor Truck',cuisine:'Street food',cook:'Team Munchor',kind:'truck',place:'trucks',stall:'truck_munchor',wait:10,
+    {id:'munchortruck',brand:'#121112',logo:'/img/logo-munchor-1124.png',name:'The Munchor Truck',cuisine:'Street food',cook:'Team Munchor',kind:'truck',place:'restaurants',stall:'truck_munchor',wait:10,
       story:'Our own truck, wrapped in purple. Pulling up wherever the neighborhood is hungry.'},
-    {id:'macattack',brand:'#a8322a',name:'Mac Attack',cuisine:'Comfort food',cook:'Tasha',kind:'truck',place:'trucks',stall:'truck_c',wait:9,
+    {id:'macattack',brand:'#a8322a',name:'Mac Attack',cuisine:'Comfort food',cook:'Tasha',kind:'truck',place:'restaurants',stall:'truck_c',wait:9,
       story:'Baked mac in six ways and a shake to wash it down.'}];
   const D=(stallId,slug,name,price,desc,tag='')=>({id:'d_'+stallId+'_'+slug,stallId,slug,name,priceCents:price,desc,tag,soldOut:false});
   const DISHES=[
@@ -175,7 +175,7 @@ const DB = (()=>{
   try{ const c=JSON.parse(localStorage.getItem('munchor_foodhall_live2')); if(c&&c.stalls) live=c; }catch(e){}
   /* restaurants whose owner claimed them and went live on Restaurant Row (neighborhood_published_stalls, 0492): a showcase with their own 3D front until ordering opens */
   const pubS=()=>(live.pub&&live.pub.stalls)||[], pubD=()=>(live.pub&&live.pub.dishes)||[];
-  function load(){ try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.stalls)return r;}catch(e){} return seed(); }
+  function load(){ try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.stalls){ r.stalls.forEach(s=>{ if(s&&s.place==='trucks') s.place='restaurants'; }); return r; }}catch(e){} return seed(); }   /* Truck Row was folded into Restaurant Row (12-23): a copy saved on this phone moves with it */
   let state=load();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
   const api={
@@ -235,19 +235,19 @@ function tzNow(tz,now=new Date()){
   try{ const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now), g=t=>(f.find(p=>p.type===t)||{}).value;
     return {dow:DAY_NAMES.indexOf(g('weekday')),mins:(+g('hour')%24)*60+(+g('minute'))}; }catch(e){ return {dow:now.getDay(),mins:now.getHours()*60+now.getMinutes()}; }
 }
-/* the showcase trucks' example routes (DC), so Truck Row shows every state before real trucks join */
+/* the showcase trucks' example routes (DC), so the food trucks on Restaurant Row show every state before real trucks join */
 const SAMPLE_STOPS={
   lupita:[{label:'Union Market',address:'1309 5th St NE, Washington, DC',lat:38.9087,lng:-76.9977,days:[0,1,2,3,4,5,6],start:'06:00',end:'23:59',tz:'America/New_York'}],
   wingwagon:[{label:'Navy Yard, Tingey St',address:'Tingey St SE & 4th St SE, Washington, DC',lat:38.8757,lng:-77.0003,days:[0,1,2,3,4,5,6],start:'17:00',end:'23:30',tz:'America/New_York'}],
   munchortruck:[{label:'Dupont Circle',address:'Connecticut Ave NW & Dupont Circle, Washington, DC',lat:38.9096,lng:-77.0434,days:[4,5,6],start:'11:00',end:'15:00',tz:'America/New_York'}]};
-/* SAMPLE TRUCKS (K tg 11211 "Put some sample trucks up"): Truck Row shows up to 3 of these, clearly badged Sample, only while fewer than 3 real trucks have posted a spot (r3-flags.js R3.sampleTrucks).
+/* SAMPLE TRUCKS (K tg 11211 "Put some sample trucks up"): Restaurant Row shows up to 3 of these, clearly badged Sample, only while fewer than 3 real trucks have posted a spot (r3-flags.js R3.sampleTrucks).
    Generic names (no real or invented business), no cook, no menu, nothing orderable. Kept OUT of the saved state on purpose (a returning phone must not keep an old copy). Three states: parked, on the road, idle. */
 const TRUCK_SAMPLES=[
-  {id:'sample_taco',brand:'#1f5a52',name:'Sample Taco Truck',cuisine:'Tacos',cook:'Sample',kind:'truck',place:'trucks',stall:'truck',wait:0,sampleTruck:true,
+  {id:'sample_taco',brand:'#1f5a52',name:'Sample Taco Truck',cuisine:'Tacos',cook:'Sample',kind:'truck',place:'restaurants',stall:'truck',wait:0,sampleTruck:true,
     story:'Sample truck: real trucks show here when they post.'},
-  {id:'sample_wings',brand:'#151515',name:'Sample Wing Truck',cuisine:'Wings',cook:'Sample',kind:'truck',place:'trucks',stall:'truck_b',wait:0,sampleTruck:true,
+  {id:'sample_wings',brand:'#151515',name:'Sample Wing Truck',cuisine:'Wings',cook:'Sample',kind:'truck',place:'restaurants',stall:'truck_b',wait:0,sampleTruck:true,
     story:'Sample truck: real trucks show here when they post.'},
-  {id:'sample_mac',brand:'#a8322a',name:'Sample Mac & Cheese Truck',cuisine:'Comfort food',cook:'Sample',kind:'truck',place:'trucks',stall:'truck_c',wait:0,sampleTruck:true,
+  {id:'sample_mac',brand:'#a8322a',name:'Sample Mac & Cheese Truck',cuisine:'Comfort food',cook:'Sample',kind:'truck',place:'restaurants',stall:'truck_c',wait:0,sampleTruck:true,
     story:'Sample truck: real trucks show here when they post.'}].map(s=>({...s,open:true,sample:true,preview:true}));
 SAMPLE_STOPS.sample_taco=[{label:'Union Market',address:'',lat:38.9087,lng:-76.9977,days:[0,1,2,3,4,5,6],start:'06:00',end:'23:59',tz:'America/New_York'}];
 SAMPLE_STOPS.sample_wings=[{label:'Navy Yard',address:'',lat:38.8757,lng:-77.0003,days:[0,1,2,3,4,5,6],start:'17:00',end:'23:30',tz:'America/New_York'}];
@@ -323,8 +323,8 @@ function liveStall(s){
   /* retail rows are Paused for now (Kennedy 11/19: no orders from an unclaimed shop; Retail Lane is browse-only): live:false makes addDish, reorder, canBuy and search all refuse them */
   const retail=s.store_kind==='retail';
   return {id:'live_'+s.id,liveId:s.id,live:!retail,open:!retail,retail,name:s.name,pickup:s.fulfillment_pickup!==false,delivery:!!s.fulfillment_delivery,cook:s.name,kind:truck?'truck':s.store_kind==='restaurant'?'restaurant':s.store_kind==='retail'?'retail':'indie',
-    /* Market Hall = indie kitchens, Restaurant Row = restaurants, Truck Row = trucks (owner, 2026-10-31) */
-    place:truck?'trucks':s.store_kind==='restaurant'?'restaurants':s.store_kind==='retail'?'retail':'hall',stall:munchor?'truck_munchor':pick?pick:truck?['truck','truck_b','truck_c'][h%3]:s.store_kind==='restaurant'?(isPopup(s)?'row_inside':'row_downtown'):styleFor({cuisine:cats.length?titleCase(cats[0]):'',cats,name:s.name,story:s.bio||''},h),
+    /* Indie Kitchens = indie kitchens, Restaurant Row = restaurants AND food trucks (a truck is kind:'truck' on the row, tagged Food truck; Truck Row folded in 12-23, K tg 19:39) */
+    place:truck?'restaurants':s.store_kind==='restaurant'?'restaurants':s.store_kind==='retail'?'retail':'hall',stall:munchor?'truck_munchor':pick?pick:truck?['truck','truck_b','truck_c'][h%3]:s.store_kind==='restaurant'?(isPopup(s)?'row_inside':'row_downtown'):styleFor({cuisine:cats.length?titleCase(cats[0]):'',cats,name:s.name,story:s.bio||''},h),
     brand:BRANDS[h%BRANDS.length],logo:s.avatar_url||'',
     /* the cover photo (not a video cover): a dish with no photo shows the store's own food (r3-menu.js storePic, hub #1397) */
     cover:s.cover_type==='video'||/\.(mp4|mov|webm|m3u8)(\?|$)/i.test(s.cover_url||'')?'':(/^https:\/\//i.test(s.cover_url||'')?s.cover_url:''),coverVideo:(s.cover_type==='video'||/\.(mp4|mov|webm)(\?|$)/i.test(s.cover_url||''))&&/^https:\/\//i.test(s.cover_url||'')&&/\.(mp4|webm)(\?|$)/i.test(s.cover_url)?s.cover_url:'',story:s.bio||'',sections:Array.isArray(s.storefront_sections)&&s.storefront_sections.length?s.storefront_sections.filter(k=>['packages','shop','feed','menu'].includes(k)):null,area:s.public_area||'',wait:15,picked:!!pick,types,
@@ -460,7 +460,7 @@ async function loadLive(){
       if(lv){ lv.stall=x.stall; lv.picked=true; if(/^#[0-9a-f]{6}$/i.test(x.brand||'')) lv.brand=x.brand; return; }
       const id='pub_'+x.store_id;
       pub.stalls.push({id,claimed:true,sample:true,open:true,brand:/^#[0-9a-f]{6}$/i.test(x.brand||'')?x.brand:'#1b1b1d',name:String(x.name||'').slice(0,80),cuisine:String(x.cuisine||'Restaurant').slice(0,40),cook:String(x.name||'').slice(0,80),
-        kind:'restaurant',place:['restaurants','trucks','hall'].includes(x.place)?x.place:'restaurants',stall:x.stall,wait:Number(x.wait)||15,area:String(x.area||'').slice(0,160),hours:String(x.hours||'').slice(0,80),
+        kind:'restaurant',place:['restaurants','hall'].includes(x.place)?x.place:'restaurants',stall:x.stall,wait:Number(x.wait)||15,area:String(x.area||'').slice(0,160),hours:String(x.hours||'').slice(0,80),
         story:String(x.story||'').slice(0,400),logo:httpsOnly(x.avatar_url)});
       (Array.isArray(x.menu)?x.menu:[]).filter(m=>isId(m.id)&&m.price_cents>0).forEach(m=>pub.dishes.push({id:'pd_'+m.id,productId:m.id,stallId:id,name:String(m.name||'').slice(0,80),priceCents:m.price_cents,
         desc:String(m.description||'').slice(0,200),photo:httpsOnly(m.image_url),soldOut:false,section:String(m.section||'').slice(0,40),tag:''}));

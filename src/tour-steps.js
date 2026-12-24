@@ -15,7 +15,7 @@ window.MUNCHOR_TOUR = {
     { id: 'where', route: 'street', target: ['.r3-loc'],
       text: 'Set your location so nearby kitchens show first.' },
     { id: 'rows', route: 'street', target: ['.r3-chips'],
-      text: 'Pick a row: kitchens, restaurants, food trucks or shops.' },
+      text: 'Pick a row: indie kitchens, Restaurant Row (restaurants and food trucks) or shops.' },
     { id: 'view', route: 'street', find: 'viewSwitch',
       text: 'Switch between the 3D hall and a plain Regular list.' },
     { id: 'swipe', route: 'street', target: ['.r3-stage'], band: true, swipe: '.r3-stage', demo: 'swipe',

@@ -318,7 +318,7 @@ function nearPrompt(){
 }
 /* nothing live near you: say so, and turn it into a way to bring a kitchen here */
 function inviteCook(place){
-  const what=place==='restaurants'?'restaurant':place==='trucks'?'food truck':'home cook';
+  const what=place==='restaurants'?'restaurant or food truck':'home cook';
   const link='https://neighborhood.munchor.com/#/open', msg=`Sell your food on Munchor: neighbors order ahead and you get buzzed when it's time. ${link}`;
   return `<button class="btn sm ghost" onclick="shareInvite(${JSON.stringify(msg).replace(/"/g,'&quot;')})">${ic('share','sm')} Know a great ${what} near you? Invite them</button>`;
 }

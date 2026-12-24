@@ -79,8 +79,8 @@ const statusOf=s=>{ if(!s) return {k:'x',t:''};
 const pill=s=>{ const x=statusOf(s); return x.t?`<span class="r3-pill ${x.k}">${esc(x.t)}</span>`:''; };
 const tagLine=s=>{ const sc=R.score(s), x=statusOf(s); return (sc?scoreHtml(sc,'xs'):'')+(x.t?`<span class="r3-st ${x.k}">${esc(x.k==='open'?'Open':x.k==='closed'?'Closed':x.t)}</span>`:''); };
 const filmLink=s=>s&&s.live?`${R.MUNCHOR}/upload?storeId=${encodeURIComponent(s.liveId)}&storeName=${encodeURIComponent(s.name)}`:R.MUNCHOR+'/upload';
-const lineFor=s=>s.place==='trucks'?'Walk up':'Walk in';
-const SEAT={restaurants:'Restaurant Row',trucks:'Truck Row',hall:'Indie Kitchens'};
+const lineFor=s=>s.kind==='truck'?'Walk up':'Walk in';
+const SEAT={restaurants:'Restaurant Row',hall:'Indie Kitchens'};
 
 /* ---------- no rail (K 9423, 11-21: "that toolbar shouldn't be there, we don't have it at all") ----------
    What lived on the old Home / Reviews / Film / Me / Apps rail is one Menu button in the street header (r3Menu below); Home is the MUNCHOR mark and the Indie Kitchens chip. */
@@ -425,7 +425,7 @@ function stripHtml(place){
   const shown=me?near:open;   /* a location is set: the pills are the kitchens near it (a Virginia Beach kitchen never sits under a Washington header); the rest stay one tap away in "See all" */
   const head=me?(near.length?`${lab} · ${near.length}${else_?` · ${else_} elsewhere`:''}`:`Nobody near you is open right now`):`${lab} · ${open.length}${trucks?(open.length===1?' truck':' trucks'):''}`;
   return `<div class="r3-strip"><div class="r3-lab${me&&!near.length?' off':''}"><span class="r3-lt">${head}</span>${open.length>2||(me&&else_)?`<button class="r3-all" type="button" onclick="r3OpenList('${place}')">See all</button>`:''}</div>${shown.length?`<div class="r3-cs">${shown.map(s=>{ const t=Status.of(s), away=Near.tooFar(s), cs=Near.reach(s).cityState;
-    return `<button class="r3-oc${away?' away':''}" type="button" onclick="r3Open('${s.id}')" aria-label="${esc(s.name)}, open${away?', too far to order from here'+(cs?', in '+esc(cs):''):t.until?' till '+esc(timeShort(t.until,t.tz)):''}">${stallPic(s,'r3-oci')}<b>${esc(s.name)}</b>${away?(cs?`<small>${esc(cs)}</small>`:''):t.until?`<small>till ${esc(timeShort(t.until,t.tz).replace(/ (AM|PM)/,''))}</small>`:''}</button>`; }).join('')}</div>`:''}</div>`;
+    return `<button class="r3-oc${away?' away':''}" type="button" onclick="r3Open('${s.id}')" aria-label="${esc(s.name)}, ${s.kind==='truck'?'food truck, ':''}open${away?', too far to order from here'+(cs?', in '+esc(cs):''):t.until?' till '+esc(timeShort(t.until,t.tz)):''}">${stallPic(s,'r3-oci')}<b>${esc(s.name)}</b>${away?(cs?`<small>${esc(cs)}</small>`:''):t.until?`<small>till ${esc(timeShort(t.until,t.tz).replace(/ (AM|PM)/,''))}</small>`:''}</button>`; }).join('')}</div>`:''}</div>`;
 }
 /* "See all": every kitchen confirmed open right now, one row each. With a location set: "Near you" first, then "Around the country · browse only" (K 9454:
    far kitchens are never hidden, they just say plainly they are too far to order from). No location: one list, and a bar to set it. */
@@ -435,7 +435,7 @@ window.r3OpenList=function(place){
   const {open,near,far,unk}=openNow(place), trucks=place==='trucks', me=Near.me, noun=n=>trucks?(n===1?'truck':'trucks'):(n===1?'kitchen':'kitchens');
   const row=s=>{ const t=Status.of(s), sc=R.score(s), away=Near.tooFar(s);
       const lg=/^https:\/\//i.test(String(s.logo||''))?s.logo:'';
-      return `<button class="r3-or${away?' away':''}" type="button" onclick="r3Open('${s.id}')" aria-label="${esc(s.name)}, ${away?'too far to order from here, ':''}${lineFor(s).toLowerCase()}"><span class="r3-ori">${lg?`<img src="${esc(lg)}" alt="" draggable="false" loading="lazy" onerror="this.remove()">`:esc(initials(s.name))}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(t.until?'Open till '+timeShort(t.until,t.tz):'Open')}${s.cuisine?' · '+esc(s.cuisine):''}</small>${placeBit(s)}</span>${sc?scoreHtml(sc,'xs'):''}<em>${away?'Look around':lineFor(s)}</em></button>`; };
+      return `<button class="r3-or${away?' away':''}" type="button" onclick="r3Open('${s.id}')" aria-label="${esc(s.name)}, ${s.kind==='truck'?'food truck, ':''}${away?'too far to order from here, ':''}${lineFor(s).toLowerCase()}"><span class="r3-ori">${lg?`<img src="${esc(lg)}" alt="" draggable="false" loading="lazy" onerror="this.remove()">`:esc(initials(s.name))}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(t.until?'Open till '+timeShort(t.until,t.tz):'Open')}${s.cuisine?' · '+esc(s.cuisine):''}${s.kind==='truck'?' · Food truck':''}</small>${placeBit(s)}</span>${sc?scoreHtml(sc,'xs'):''}<em>${away?'Look around':lineFor(s)}</em></button>`; };
   const grp=(t,n,sub)=>`<div class="r3-gh"><h3>${esc(t)}</h3><span>${n}</span></div>${sub?`<p class="r3-gsub">${esc(sub)}</p>`:''}`;
   let body;
   if(me) body=(near.length?grp('Near you',near.length)+`<div class="r3-ol">${near.map(row).join('')}</div>`:`<div class="r3-nonear"><b>Nobody near ${esc(me.label)} is open right now</b><span>Here is what other places have to offer.</span></div>`)
@@ -463,11 +463,11 @@ function soonHtml(place){
 }
 function cardHtml(s,top,place){
   if(!s) return `<div class="r3-card empty"><div class="grow"><div class="r3-eb">${esc(SEAT[place])}</div><div class="r3-cn">${typeof hideScene==='function'&&DB.stalls().some(x=>(x.place||'hall')===place&&hideScene(x))?'Being repainted: stalls return with their real fronts':'Nobody here matches that filter'}</div></div></div>`;
-  const sc=R.score(s), x=statusOf(s), kick=Near.tooFar(s)?'Around the country':top?'Top rated here':place==='trucks'?(truckWhere(s).state==='here'?'Parked now':'On the lot'):s.unclaimed?'Not claimed yet':x.k==='open'?'Open now':x.k==='closed'?'Closed now':x.k==='unc'?'Not open yet':'On the street';
+  const sc=R.score(s), x=statusOf(s), kick=Near.tooFar(s)?'Around the country':top?'Top rated here':s.kind==='truck'?(truckWhere(s).state==='here'?'Parked now':'On the lot'):s.unclaimed?'Not claimed yet':x.k==='open'?'Open now':x.k==='closed'?'Closed now':x.k==='unc'?'Not open yet':'On the street';
   const line=sc?scoreHtml(sc,'s'):`<span class="r3-st ${x.k}">${esc(x.t||'')}</span>`;
-  const sub=place==='trucks'&&s.live?`<span class="r3-sub">${esc(truckShort(s))}</span>`:'';
-  return `<div class="r3-card" data-id="${s.id}">${stallPic(s,'r3-cim')}<div class="grow"><div class="r3-eb">${esc(s.service&&x.k==='open'?'Booking open':kick)}</div><div class="r3-cn">${esc(s.name)}</div><div class="r3-cl">${line}${sub}</div>${placeBit(s)}</div>
-    <button class="btn p r3-go" type="button" onclick="r3Open('${s.id}')">${place==='trucks'?'Walk up':'Walk in'}</button></div>`;
+  const sub=s.kind==='truck'&&s.live?`<span class="r3-sub">${esc(truckShort(s))}</span>`:'', tag=s.kind==='truck'?'<span class="r3-tk">Food truck</span>':'';
+  return `<div class="r3-card" data-id="${s.id}">${stallPic(s,'r3-cim')}<div class="grow"><div class="r3-eb">${esc(s.service&&x.k==='open'?'Booking open':kick)}</div><div class="r3-cn">${esc(s.name)}</div><div class="r3-cl">${tag}${line}${sub}</div>${placeBit(s)}</div>
+    <button class="btn p r3-go" type="button" onclick="r3Open('${s.id}')">${s.kind==='truck'?'Walk up':'Walk in'}</button></div>`;
 }
 /* the location bar: always on the street, the rows and the Retail Lane (K 9454: "make sure it's always present where people are located").
    Unset it asks; set it says whose kitchens you are looking at. Kept on this device only (near.js). */
@@ -488,7 +488,7 @@ function headerHtml(place){
       ${place==='retail'?'':`${viewBtn('r3-ib')}<button class="r3-ib" type="button" aria-label="Search kitchens and dishes" onclick="r3Search()">${ic('search')}</button>`}
       <button class="r3-ib" type="button" aria-label="Your cart, ${plural(n,'item')}" onclick="go('#/tray')">${ic('bag')}${n?`<span class="n">${n}</span>`:''}</button>
       <button class="r3-ib" type="button" aria-label="Menu: account, reviews, film, apps" onclick="r3Menu()">${ic('r3apps')}</button></div>
-    ${cityLine()}<div class="r3-chips" role="group" aria-label="Rows">${chip('hall','Indie Kitchens','#/')}${chip('restaurants','Restaurant Row','#/restaurants')}${chip('trucks','Truck Row','#/trucks')}${R.on('retailLane')?chip('retail','Shop Row','#/retail'):out('Retail',R.MUNCHOR_LIVE+'/market')}${out('Groceries','https://shelf.munchor.com/')}</div></header>`;
+    ${cityLine()}<div class="r3-chips" role="group" aria-label="Rows">${chip('hall','Indie Kitchens','#/')}${chip('restaurants','Restaurant Row','#/restaurants')}${R.on('retailLane')?chip('retail','Shop Row','#/retail'):out('Retail',R.MUNCHOR_LIVE+'/market')}${out('Groceries','https://shelf.munchor.com/')}</div></header>`;
 }
 window.r3Search=function(){ const f=qs('#findbar'); if(f){ f.scrollIntoView({behavior:prefersMotion?'smooth':'auto',block:'start'}); setTimeout(()=>{ const i=$('#findq'); if(i) i.focus(); },420); } };
 
@@ -563,7 +563,7 @@ window.Court=function(place='hall'){
   if(hall&&window.DropsHood){ DropsHood.mountRow(v,'3d'); const cd=qs('#r3card',v); if(cd){ DropsHood.decorateCard(cd); try{ new MutationObserver(()=>DropsHood.decorateCard(cd)).observe(cd,{childList:true}); }catch(e){} } }   /* flag dropsHoodRow: the Dropping soon row below the street + the drop line on the card */
   return v;
 };
-/* each bay in view updates the card (Restaurant Row, Truck Row) */
+/* each bay in view updates the card (Restaurant Row) */
 const _hereMenu=window.hereMenu;
 window.hereMenu=function(id){
   const card=qs('#r3card'), s=id&&DB.stall(id), st=qs('.r3-street');

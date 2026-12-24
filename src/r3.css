@@ -696,3 +696,6 @@ body.r3-trkwin-open{overflow:hidden}
 
 .r3-fls{margin-top:20px;display:block}.r3-fls[hidden]{display:none}.r3-fls.page{margin-top:18px}
 .r3-fls .r3-kp::after{content:none}
+
+/* Food truck tag on a Restaurant Row card (the row's own gold chip look, Truck Row was folded in 12-23) */
+.r3-tk{display:inline-block;font:600 11px/1 var(--r3-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--r3-gold);border:1px solid var(--r3-gold);border-radius:999px;padding:3px 8px;white-space:nowrap}

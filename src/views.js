@@ -23,10 +23,10 @@ const TRUCK_STYLES=[['truck','Cream & teal'],['truck_b','Black & gold'],['truck_
 const ROW_STYLES=[['row_downtown','Downtown storefront'],['row_standalone','Standalone building'],['row_inside','Inside another place']];
 ICONS.hall='<path d="M3 21h18M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/>';
 ICONS.dine='<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2 1-3 4-3 7h3"/>';
-const PLACES=[{id:'hall',label:'Indie Kitchens',icon:'hall',route:'#/'},{id:'restaurants',label:'Restaurant Row',icon:'dine',route:'#/restaurants'},{id:'trucks',label:'Truck Row',icon:'truck',route:'#/trucks'},
+const PLACES=[{id:'hall',label:'Indie Kitchens',icon:'hall',route:'#/'},{id:'restaurants',label:'Restaurant Row',icon:'dine',route:'#/restaurants'},
   {id:'shelf',label:'Shelf · groceries',icon:'store',href:'https://shelf.munchor.com/'},{id:'shop',label:'Shop',icon:'tag',href:'https://munchor.com/market'},{id:'pro',label:'Book a pro',icon:'chef',href:'https://munchor.com/srvd'}];
 /* food pictures are the business's own photos; a dish with no photo shows the business's logo, filling the whole spot */
-/* the neighborhood: places you move between. The hall and the trucks live here; Shelf (grocery, formerly The Block) is its own app for now */
+/* the neighborhood: places you move between. The hall and Restaurant Row (restaurants and food trucks) live here; Shelf (grocery, formerly The Block) is its own app for now */
 function places(cur){
   return `<nav class="fh-places" aria-label="The neighborhood">${PLACES.map(p=>{const inner=`${ic(p.icon,'sm')}<span>${p.label}</span>`;
     return p.id===cur?`<span class="pl on" aria-current="page">${inner}</span>`:p.route?`<a class="pl" href="${p.route}">${inner}</a>`:`<a class="pl" href="${p.href}" target="_blank" rel="noopener">${inner}${ic('ext','xs')}</a>`;}).join('')}</nav>`;
@@ -76,7 +76,7 @@ function kindBadge2(s){
 /* a claim link is neighborhood.munchor.com/claim/<64 hex>: keep the token for this tab only and take it out of the address bar (claim.js) */
 (function(){ const c=location.pathname.match(/^\/claim\/([0-9a-fA-F]{64})\/?$/); if(c){ window.__claimTok=c[1].toLowerCase(); try{sessionStorage.setItem('nb_claim_token',window.__claimTok);}catch(e){} history.replaceState(null,'','/#/claim'); } })();
 (function(){ const d=location.pathname.match(/^\/d\/([0-9a-f]{8})\/?$/); if(d&&(!location.hash||location.hash==='#/')) history.replaceState(null,'','/#/d/'+d[1]); })();
-(function(){ const m=location.pathname.match(/^\/([A-Za-z0-9-]{2,60})\/?$/); if(m&&(!location.hash||location.hash==='#/')) history.replaceState(null,'',/^(restaurants|trucks)$/i.test(m[1])?'/#/'+m[1].toLowerCase():'/#/s/'+slugOf(m[1])); })();
+(function(){ const m=location.pathname.match(/^\/([A-Za-z0-9-]{2,60})\/?$/); if(m&&(!location.hash||location.hash==='#/')) history.replaceState(null,'',/^(restaurants|trucks)$/i.test(m[1])?'/#/restaurants':'/#/s/'+slugOf(m[1])); })();
 let _cur=null,_back=false,_route=null,_noSlide=false;
 function go(hash){ if(location.hash===hash) render(); else location.hash=hash; }
 window.go=go; window.goBack=function(h){_back=true;go(h);};
@@ -92,13 +92,13 @@ function scr(inner,bars='',cls=''){ return el(`<div class="scr ${cls}"><div clas
 const SHOPROW=()=>!!(window.R3&&R3.on("retailLane"));
 function render(){
   if(window._liveTimer){clearInterval(window._liveTimer);window._liveTimer=null;}
+  if(/^#\/trucks(\/|$)/i.test(location.hash||'')){ try{ history.replaceState(null,'','#/restaurants'); }catch(e){ location.hash='#/restaurants'; } }   /* Truck Row was folded into Restaurant Row (12-23): an old link or bookmark lands on the row that lists the trucks now */
   const main=$('#main'), route=(location.hash||'#/').slice(1), same=route===_route; let view;
   main.querySelectorAll('.scr.leave,.scr.leaveB').forEach(n=>n.remove());
   try{
     if(route.startsWith('/stall/')) view=StallView(route.split('/')[2]);
     else if(route.startsWith('/s/')) view=StallBySlug(slugOf(route.split('/')[2]));
     else if(route.startsWith('/d/')&&window.DropsHood&&DropsHood.on('dropsHoodRow')) view=DropsHood.page(route.split('/')[2]);
-    else if(route.startsWith('/trucks')) view=Court('trucks');
     else if(route.startsWith('/restaurants')) view=Court('restaurants');
     else if(route.startsWith('/shop/')&&window.RetailRoom&&SHOPROW()){ const rp=route.split('/'), dec=x=>{ try{ return decodeURIComponent(x||''); }catch(e){ return ''; } }; view=RetailRoom(dec(rp[2]),/^f[1-9]$/.test(rp[3]||'')?rp[3]:'',rp[3]&&/^f[1-9]$/.test(rp[3])?dec(rp[4]):''); }   /* #/shop/<id>[/f2[/<category>]]: the floor and an optional category (opens the piece sheet on it) */
     else if(route.startsWith('/retail')&&window.RetailLane&&SHOPROW()) view=RetailLane();
@@ -188,6 +188,7 @@ const court={style:{}}, courtPos={};
 const hideScene=s=>!!(window.R3&&R3.hidden&&R3.hidden(s));   /* r3 flag hideBlankScenes: blank truck panels and blurry unclaimed stills stay off the street */
 /* K tg 13419 (12-08): customers never see a Coming soon kitchen (live but paused with no reopening time) on any street, hero card or search; its owner still sees it. A read filter: nothing is deleted. */
 const soonHidden=s=>{ try{ if(!s) return false; if(!s.live) return !!(s.preview&&!s.claimed&&!s.sample&&!s.sampleTruck); if(!isPaused(s)) return false; const u=Auth.user(); return !(u&&s.ownerId&&s.ownerId===u.id); }catch(e){ return false; } };
+const isTruckStall=s=>!!s&&s.kind==='truck';   /* a food truck stands on Restaurant Row with a Food truck tag (Truck Row was folded in, 12-23) */
 const placeStalls=place=>{
   const all=DB.stalls().filter(s=>s.open&&(s.place||'hall')===place&&!hideScene(s)&&!soonHidden(s));
   /* once a place has REAL_ENOUGH live kitchens, the made-up example stalls step aside: a newcomer should only meet
@@ -206,6 +207,7 @@ function byNear(list,plates){
   if(findState.open) list=list.filter(s=>s.live&&!isClosed(s));
   if(findState.saved) list=list.filter(s=>Fav.has(s.id));
   if(findState.catering) list=list.filter(hasCatering);
+  if(findState.trucks) list=list.filter(isTruckStall);
   /* once you've said where you are, the example (showcase) stalls step aside: only real kitchens, closest first */
   if(Near.me) list=list.filter(s=>s.live);
   const pl=plates&&window.R3Front&&R3Front.tier, dist=s=>Near.me&&s.live?(Near.reach(s).mi??5e4):0;
@@ -225,21 +227,22 @@ function Court(place='hall'){
   const styles=[...new Set(placeStalls(place).map(foodStyle))].sort((a,b)=>(a==='More')-(b==='More')||a.localeCompare(b)), want=court.style[place]||'all';
   const chip=(k,l)=>`<button class="fh-chip${want===k?' on':''}" aria-pressed="${want===k}" onclick="court.style['${place}']='${esc(k)}';courtPos['${place}']=0;render()">${esc(l)}</button>`;
   const tog=(k,l)=>`<button class="fh-chip${findState[k]?' on':''}" aria-pressed="${!!findState[k]}" onclick="findState.${k}=!findState.${k};courtPos['${place}']=0;render()">${l}</button>`;
-  const anyCatering=placeStalls(place).some(hasCatering);
+  const anyCatering=placeStalls(place).some(hasCatering), anyTrucks=row&&placeStalls(place).some(isTruckStall);
   if(findState.catering&&!anyCatering) findState.catering=false;
-  const chips=`<div class="fh-chips" role="group" aria-label="Filters">${tog('open','Open now')}${Fav.all().length?tog('saved',`${ic('heart','sm')} Saved`):''}${anyCatering?tog('catering','Catering'):''}${styles.length>1?`<span class="fh-chipsep" aria-hidden="true"></span>${chip('all','All')}${styles.map(x=>chip(x,x)).join('')}`:''}</div>`;
+  if(findState.trucks&&!anyTrucks) findState.trucks=false;
+  const chips=`<div class="fh-chips" role="group" aria-label="Filters">${tog('open','Open now')}${Fav.all().length?tog('saved',`${ic('heart','sm')} Saved`):''}${anyCatering?tog('catering','Catering'):''}${anyTrucks?tog('trucks',`${ic('truck','sm')} Food trucks`):''}${styles.length>1?`<span class="fh-chipsep" aria-hidden="true"></span>${chip('all','All')}${styles.map(x=>chip(x,x)).join('')}`:''}</div>`;
   const v=scr(`${topbar()}${findBar(place,chips)}
     ${orderNow(hall?'':place)}
     <div class="px rise">
       ${hall?'<div class="fh-kicker">Or take a walk</div><div class="gap8"></div><div class="fh-hero" id="hero"><span class="hint">drag to look around</span></div>':''}
-      <div class="fh-kicker">${hall?'Under one roof':row?'On the street':'Parked tonight'}</div>
-      <div class="sign fh-h1">${hall?'Indie Kitchens':row?'Restaurant Row':'Truck Row'}</div>
+      <div class="fh-kicker">${hall?'Under one roof':'On the street'}</div>
+      <div class="sign fh-h1">${hall?'Indie Kitchens':'Restaurant Row'}</div>
       ${courtIntro(place,stalls)}
       ${hall?howTo():''}
       ${DB.stalls().some(s=>s.open&&s.live&&(hall||s.place===place))?'':nearPrompt()}
       ${!stalls.length&&!findState.open&&!findState.saved&&!Near.me&&DB.stalls().some(s=>s.open&&(s.place||'hall')===place&&hideScene(s))?`<p class="sm fh-none-near">${ic('truck','sm')}This street is being repainted: its stalls come back as soon as their real fronts are ready. <button class="linkbtn" onclick="go('#/')">Back to the hall</button></p>`:''}
-      ${!stalls.length&&(findState.open||findState.saved||findState.catering)?`<p class="sm fh-none-near">${ic('search','sm')}${findState.catering?'No caterers match here yet':findState.saved?'None of your saved kitchens are here':'Nothing here is open right now'}. <button class="linkbtn" onclick="findState.open=false;findState.saved=false;findState.catering=false;render()">Show all</button></p>`:''}
-      ${Near.me&&!placeStalls(place).some(s=>s.live&&Near.reach(s).mi!=null&&!Near.reach(s).far)?`<div class="fh-none-near"><p class="sm" style="margin:0">${ic('pin','sm')}No live ${hall?'indie kitchens':row?'restaurants':'trucks'} within ${Near.FAR_MI} mi of ${esc(Near.me.label)} yet.${stalls.length?' The ones below are farther away: pickup is where they are.':''}</p><div class="gap8"></div>${inviteCook(place)}</div>`:''}
+      ${!stalls.length&&(findState.open||findState.saved||findState.catering||findState.trucks)?`<p class="sm fh-none-near">${ic('search','sm')}${findState.catering?'No caterers match here yet':findState.trucks?'No food trucks match here yet':findState.saved?'None of your saved kitchens are here':'Nothing here is open right now'}. <button class="linkbtn" onclick="findState.open=false;findState.saved=false;findState.catering=false;findState.trucks=false;render()">Show all</button></p>`:''}
+      ${Near.me&&!placeStalls(place).some(s=>s.live&&Near.reach(s).mi!=null&&!Near.reach(s).far)?`<div class="fh-none-near stack"><p class="sm" style="margin:0">${ic('pin','sm')}No live ${hall?'indie kitchens':'restaurants or food trucks'} within ${Near.FAR_MI} mi of ${esc(Near.me.label)} yet.${stalls.length?' The ones below are farther away: pickup is where they are.':''}</p><div class="gap8"></div>${inviteCook(place)}</div>`:''}
     </div>
     <div class="stroll fh-court">
       <div class="dir" id="dir">${stalls.map(s=>`<button class="dsec" data-id="${s.id}" onclick="courtTo('${s.id}')">${esc(s.name)}</button>`).join('')}</div>
@@ -249,12 +252,13 @@ function Court(place='hall'){
         ?`<section class="bay seat" aria-hidden="true"><img class="bg" src="/img/3d/fc-slice-${b.seat}.webp" alt="" loading="lazy" draggable="false"></section>`
         :`<section class="bay stallbay" data-id="${b.id}" role="button" tabindex="0" aria-label="${esc(b.name)}, ${esc(b.cuisine)}, about ${b.wait} minutes" onclick="walkUp('${b.id}',this)" onkeydown="if(event.key==='Enter'){walkUp('${b.id}',this)}">
             <div class="shotwrap">${sliceImg(b)}${board(b)}</div>
-            <div class="fh-plate${plateLogo(b)?' haslogo':''}">${plateLogo(b)}<div class="ptxt"><b>${esc(b.name)}</b><span>${b.live?(isClosed(b)&&!b.service?'<em class="cl">Closed</em> ':'<em class="lv">Live</em> '):`<em class="ex">${notLive(b)}</em> `}${hasCatering(b)?'<em class="bk">Books ahead</em> ':''}${esc(b.cuisine)}${b.popup?' · Pop-up kitchen':''}${b.kind==='truck'?' · '+esc(truckShort(b)):b.live&&reachShort(b)?' · '+esc(reachShort(b)):` · ~${b.wait} min`}</span></div>${b.premium?`<i>${ic('sparkle','sm')}</i>`:''}</div></section>`).join('')}</div>
+            <div class="fh-plate${plateLogo(b)?' haslogo':''}">${plateLogo(b)}<div class="ptxt"><b>${esc(b.name)}</b><span>${b.live?(isClosed(b)&&!b.service?'<em class="cl">Closed</em> ':'<em class="lv">Live</em> '):`<em class="ex">${notLive(b)}</em> `}${b.kind==='truck'?'<em class="bk tk">Food truck</em> ':''}${hasCatering(b)?'<em class="bk">Books ahead</em> ':''}${esc(b.cuisine)}${b.popup?' · Pop-up kitchen':''}${b.kind==='truck'?' · '+esc(truckShort(b)):b.live&&reachShort(b)?' · '+esc(reachShort(b)):` · ~${b.wait} min`}</span></div>${b.premium?`<i>${ic('sparkle','sm')}</i>`:''}</div></section>`).join('')}</div>
       <div class="you" aria-hidden="true"><i id="youdot">${ic('walk','sm')}</i></div>
     </div>
     <div class="px">
       <div class="fh-here" id="heremenu" aria-live="polite"></div>
       <div class="gap24"></div>
+      ${row&&!stalls.some(s=>isTruckStall(s)&&s.live&&truckWhere(s).state!=='none')?`<button class="fh-open fh-truckpost" onclick="openForm.tab='truck';go('#/open')"><span class="ico">${ic('truck')}</span><span class="grow"><span class="sign">Run a food truck?</span><br><span class="sm muted">Post today’s spot in SRVD and your truck shows up on Restaurant Row, open, with directions.</span></span>${ic('chevRight')}</button><div class="gap12"></div>`:''}
       <button class="fh-open" onclick="go('#/open')"><span class="ico">${ic('chef')}</span><span class="grow"><span class="sign">Open a stall</span><br><span class="sm muted">Indie kitchens and food trucks join free. Restaurants can bring their real place.</span></span>${ic('chevRight')}</button>
       <p class="xs muted fh-foot">Kitchens marked <b>Live</b> take real orders through Munchor. Ones marked <b>Preview</b> or <b>Example</b> aren’t taking orders.<br>${legalLink('terms')} · ${legalLink('privacy')} · ${legalLink('foodhall_safety')} · <a href="https://foodhall.munchor.com/legal/accessibility" target="_blank" rel="noopener">Accessibility</a> · <a href="mailto:support@munchor.com">Help</a> · <button type="button" class="nb-applink" onclick="appearanceSheet()">Appearance: <b>${window.NBTheme&&NBTheme.get()==='light'?'Light':window.NBTheme&&NBTheme.get()==='dark'?'Dark':'Auto'}</b></button></p>
     </div>`, trayBar());
@@ -313,14 +317,14 @@ window.welcomeGo=function(k){ Welcome.done(); if(k==='sell') go('#/open'); else 
 const logoSrc=s=>{ const u=String(s&&s.logo||''); return /^https:\/\//i.test(u)||/^\/img\//.test(u)?u:''; };
 function plateLogo(s){ const u=logoSrc(s); return u?`<div class="plogo"><img src="${esc(u)}" alt="${esc(s.name)} logo" loading="lazy" draggable="false" onerror="const w=this.closest('.fh-plate');this.parentNode.remove();if(w)w.classList.remove('haslogo')"></div>`:''; }
 function courtIntro(place,stalls){
-  const n=stalls.filter(s=>s.live&&!isPaused(s)).length, soon=stalls.filter(s=>s.live&&isPaused(s)).length, what={hall:['neighbor','indie kitchens'],restaurants:['restaurant','restaurants'],trucks:['truck','food trucks']}[place]||['kitchen','kitchens'];
-  const how=place==='trucks'?'Order ahead from any window, and the truck lets you know when your food is ready.'
-    :`Swipe along the ${place==='restaurants'?'street':'stalls'}: the menu of the one in front of you shows below. Add from any of them to one cart, and each ${place==='restaurants'?'restaurant':'kitchen'} lets you know when your food is ready.`;
+  const n=stalls.filter(s=>s.live&&!isPaused(s)).length, soon=stalls.filter(s=>s.live&&isPaused(s)).length, what={hall:['neighbor','indie kitchens'],restaurants:['restaurant','restaurants']}[place]||['kitchen','kitchens'];
+  const t=place==='restaurants'?stalls.filter(s=>s.live&&!isPaused(s)&&isTruckStall(s)).length:0, hasT=place==='restaurants'&&stalls.some(isTruckStall);
+  const how=`Swipe along the ${place==='restaurants'?'street':'stalls'}: the menu of the one in front of you shows below. Add from any of them to one cart, and each ${place==='restaurants'?'restaurant':'kitchen'} lets you know when your food is ready.`+(hasT?' Food trucks carry a Food truck tag: order ahead, then pick up where the truck is.':'');
   const later=soon?` <span class="nb-soon">${soon} more coming soon</span>.`:'';
   if(DB.liveWaiting&&DB.liveWaiting()) return '<p class="muted" role="status" style="margin:6px 0 14px">Finding kitchens…</p>';   /* live answer not in yet (first visit): no examples are shown, so no "examples below" line either */
-  if(n) return `<p class="muted" style="margin:6px 0 14px">${plural(n,what[0])} ${place==='hall'?'cooking from home':'taking orders'}.${later} ${how}</p>`;
+  if(n){ const count=t?(n-t?`${plural(n-t,'restaurant')} and ${plural(t,'food truck')}`:plural(t,'food truck')):plural(n,what[0]); return `<p class="muted" style="margin:6px 0 14px">${count} ${place==='hall'?'cooking from home':'taking orders'}.${later} ${how}</p>`; }
   const soonLine=soon?`<p class="muted" style="margin:6px 0 10px">${plural(soon,what[0])} coming soon: they’re listed, and ordering opens once each one finishes setting up.</p>`:'';
-  const tab=place==='trucks'?'truck':place==='restaurants'?'rest':'indie', who=place==='trucks'?'Run a food truck?':place==='restaurants'?'Own a restaurant?':'Cook from home?';
+  const tab=place==='restaurants'?'rest':'indie', who=place==='restaurants'?'Own a restaurant?':'Cook from home?';
   return soonLine+`<div class="nb-empty"><p class="nb-emptyt"><b>No ${what[1]} are taking orders here yet.</b> The ones below are examples of how a place looks here, so you can't order from them.</p>
     <button class="btn sm" onclick="openForm.tab='${tab}';go('#/open')">${ic('chef','sm')} ${who} Join free</button></div>`;
 }
@@ -688,7 +692,7 @@ function StallView(id){
   /* a kitchen that only sells catering packages has no menu: the packages are the page, and "pickup when your order is ready" does not apply to a booking */
   const cateringOnly=(!menuPages(s).length||s.service)&&s.live&&(s.packages||[]).length>0;
   const v=scr(`<div class="inside fh-counter${s.preview?' prev':''}"><img src="${esc(counterSrc(s))}" alt="${s.popup?'The serving window of '+esc(s.name)+', looking into the kitchen':'At the counter of '+esc(s.name)}">${s.preview?'<div class="fh-prevband">Preview · not affiliated until claimed</div>':''}
-      <div class="inside-top"><div class="row"><button class="ibtn" aria-label="Back" onclick="goBack('${s.place==='trucks'?'#/trucks':s.place==='restaurants'?'#/restaurants':'#/'}')">${ic('chevLeft')}</button><span class="grow"></span>${s.live?`<button class="ibtn fh-fav${Fav.has(s.id)?' on':''}" aria-pressed="${Fav.has(s.id)}" aria-label="${Fav.has(s.id)?'Remove '+esc(s.name)+' from saved':'Save '+esc(s.name)}" onclick="toggleFav('${s.id}')">${ic('heart')}</button>`:''}${s.live?`<button class="ibtn" aria-label="Share ${esc(s.name)}" onclick="shareStall('${s.id}')">${ic('share')}</button>`:''}<button class="ibtn" aria-label="Your cart" onclick="go('#/tray')">${ic('tray')}${Tray.count()?`<span class="n">${Tray.count()}</span>`:''}</button></div></div>
+      <div class="inside-top"><div class="row"><button class="ibtn" aria-label="Back" onclick="goBack('${s.place==='restaurants'||s.place==='trucks'?'#/restaurants':'#/'}')">${ic('chevLeft')}</button><span class="grow"></span>${s.live?`<button class="ibtn fh-fav${Fav.has(s.id)?' on':''}" aria-pressed="${Fav.has(s.id)}" aria-label="${Fav.has(s.id)?'Remove '+esc(s.name)+' from saved':'Save '+esc(s.name)}" onclick="toggleFav('${s.id}')">${ic('heart')}</button>`:''}${s.live?`<button class="ibtn" aria-label="Share ${esc(s.name)}" onclick="shareStall('${s.id}')">${ic('share')}</button>`:''}<button class="ibtn" aria-label="Your cart" onclick="go('#/tray')">${ic('tray')}${Tray.count()?`<span class="n">${Tray.count()}</span>`:''}</button></div></div>
       <div class="inside-sign"><span class="sign">${esc(s.name)}</span><small>${esc(s.cuisine)}${s.live&&reachShort(s)?' · '+esc(reachShort(s)):''} · ${s.kind==='truck'||s.popup?'at the window':s.rendered?'inside, rendered from real photos':s.premium&&s.premium.includes('interior')?'inside, the real room':/^row_|^rest_/.test(s.stall)?'at the door':'at the counter'}</small></div></div>
     <div class="px rise">
       <div class="fh-cook">${logoSrc(s)?`<span class="av logo"><img src="${esc(logoSrc(s))}" alt="${esc(s.name)} logo" draggable="false" onerror="const p=this.parentNode;p.classList.remove('logo');p.textContent='${esc(initials(s.cook))}'"></span>`:`<span class="av">${esc(initials(s.cook))}</span>`}<span class="grow"><span class="xs muted">Cooked by</span><br><b>${esc(s.cook)}</b></span></div>
@@ -863,7 +867,7 @@ function OrdersView(){
    ============================================================ */
 const openForm={tab:'indie',name:'',style:'counter',addons:{exterior:false,interior:false}};
 const TABS={indie:{label:'Indie kitchen',icon:'chef',styles:HALL_STYLES,blurb:'Cooking from home or a shared kitchen? Take a stall in the Market Hall, free. Choose a finish; we set your name in gold.'},
-  truck:{label:'Food truck',icon:'truck',styles:TRUCK_STYLES,blurb:'Park on Truck Row, free. Choose your truck’s colors; your name goes on the side.'},
+  truck:{label:'Food truck',icon:'truck',styles:TRUCK_STYLES,blurb:'Park on Restaurant Row, free. Choose your truck’s colors; your name goes on the side.'},
   rest:{label:'Restaurant',icon:'store',styles:ROW_STYLES,blurb:'Every restaurant gets a front on Restaurant Row, free. Pick the kind of place you are: a storefront downtown, a building of your own, or a kitchen inside another place. Want diners to see your actual building? Send photos for a real 3D build.'}};
 /* the sign-up itself is Munchor's real business onboarding (account, menu, photos, payouts, kitchen screen); this page is the preview */
 const JOIN_URL='https://srvd.pro/srvd/join';
@@ -872,7 +876,7 @@ const JOIN_URL='https://srvd.pro/srvd/join';
 function joinHref(){ const f=openForm, q=[]; if(f.tab!=='rest') q.push('stall='+encodeURIComponent(f.style)); const n=(f.name||'').trim().slice(0,28); if(n) q.push('sname='+encodeURIComponent(n)); return JOIN_URL+(q.length?'?'+q.join('&'):''); }
 function OpenStall(){
   const f=openForm, T=TABS[f.tab]; if(!T.styles.some(x=>x[0]===f.style)) f.style=T.styles[0][0];
-  const demo={name:f.name||'Your Name Here',stall:f.style}, back=f.tab==='truck'?'#/trucks':f.tab==='rest'?'#/restaurants':'#/';
+  const demo={name:f.name||'Your Name Here',stall:f.style}, back=f.tab==='truck'||f.tab==='rest'?'#/restaurants':'#/';
   const wants=Object.keys(f.addons).filter(k=>f.addons[k]);
   const mail=`mailto:hello@munchor.com?subject=${encodeURIComponent('3D build for '+(f.name.trim()||'my restaurant'))}&body=${encodeURIComponent(`Restaurant: ${f.name.trim()}\nWhat we want: ${wants.map(k=>'real '+k).join(' + ')||'real exterior / interior'}\nAddress:\n\nPhotos attached: storefront and sign${f.addons.interior?', dining room, bar, counter':''}.`)}`;
   const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('${back}')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Open a stall</div></div><span style="width:46px"></span></div>
@@ -884,7 +888,7 @@ function OpenStall(){
       <div class="field"><label for="o_name">${f.tab==='rest'?'Restaurant name':f.tab==='truck'?'Truck name':'Stall name'}</label><input class="input" id="o_name" maxlength="28" value="${esc(f.name)}" placeholder="${f.tab==='truck'?'e.g. The Wing Wagon':'e.g. Mama Rosa’s'}" oninput="openForm.name=this.value;paintPreview()"></div>
       <p class="xs muted" style="margin:4px 0 0">Preview only. You set up the real thing (menu, your own photos, logo, payouts) in the next step.</p>
       ${f.tab==='truck'?`<div class="fh-pickup"><div class="fh-kicker">${ic('pin','sm')} Tell people where you are</div>
-        <p class="sm" style="margin:6px 0 10px">Moving today? Post your spot from SRVD any time and Truck Row shows it right away: where you are, your hours, and directions.</p>
+        <p class="sm" style="margin:6px 0 10px">Moving today? Post your spot from SRVD any time and Restaurant Row shows it right away: where you are, your hours, and directions.</p>
         <a class="btn ghost sm" style="text-decoration:none" href="https://srvd.pro/srvd/live-selling" target="_blank" rel="noopener">I’m here now: go live</a>
         <div class="gap8"></div><a class="btn ghost sm" style="text-decoration:none" href="https://srvd.pro/srvd/truck-route" target="_blank" rel="noopener">Set my weekly route</a></div>`:''}
       ${f.tab==='rest'?`

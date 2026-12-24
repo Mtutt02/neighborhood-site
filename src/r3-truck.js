@@ -1,5 +1,5 @@
-/* r3-truck.js: the 3D Truck Row lane (truck lane T2, 11-23). Behind flag truck3d (r3-flags.js; OFF on prod, the preview build defaults it ON).
-   WHAT IT DOES: every truck on Truck Row is a real night-street render of one kit truck (tools/truck-kit, same light rig and 200 px/m scale as the Restaurant Row fronts),
+/* r3-truck.js: the 3D food-truck lane (truck lane T2, 11-23); since 12-23 the trucks stand on Restaurant Row (Truck Row was folded in). Behind flag truck3d (r3-flags.js; OFF on prod, the preview build defaults it ON).
+   WHAT IT DOES: every food truck on Restaurant Row is a real night-street render of one kit truck (tools/truck-kit, same light rig and 200 px/m scale as the Restaurant Row fronts),
    wrapped in the business's own colour with its own logo, or its name as a wordmark when it has no logo. Never an invented logo. No people anywhere.
    STATE comes from the data we already have (core.js truckWhere): here = PARKED (serving hatch open and lit; Walk up opens the window), today/next = ON THE ROAD (hatch shut, headlights on,
    "Next stop"), none = DARK ("Hasn't posted where it is today"). "On the road" is read from the weekly route, never live GPS, and the words never say "driving now".
@@ -99,16 +99,16 @@
   }
   function cardFor(s){
     if(isSample(s)) return `<div class="r3-card r3t-card idle sample" data-id="${esc(s.id)}" data-state="sample">${typeof stallPic==='function'?stallPic(s,'r3-cim'):''}<div class="grow"><div class="r3-eb">Sample</div><div class="r3-cn">${esc(s.name)}</div>
-      <div class="r3-cl"><span class="r3-sub">${esc(SAMPLE_NOTE)}</span></div></div></div>`;
+      <div class="r3-cl"><span class="r3-tk">Food truck</span><span class="r3-sub">${esc(SAMPLE_NOTE)}</span></div></div></div>`;
     const w=where(s), st=stateFor(w), dir=w.lat!=null&&isFinite(w.lat)?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(w.lat+','+w.lng)}`:'';
     const walk=st==='parked';
     return `<div class="r3-card r3t-card ${st}" data-id="${esc(s.id)}" data-state="${st}">${typeof stallPic==='function'?stallPic(s,'r3-cim'):''}<div class="grow"><div class="r3-eb">${esc(kickFor(st))}${s.sample&&R3.sim?' · Sample':''}</div><div class="r3-cn">${esc(s.name)}</div>
-      <div class="r3-cl"><span class="r3-sub">${esc(lineFor(w,st))}</span></div>${dir&&st!=='idle'?`<a class="r3-link r3t-dir" href="${esc(dir)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
+      <div class="r3-cl"><span class="r3-tk">Food truck</span><span class="r3-sub">${esc(lineFor(w,st))}</span></div>${dir&&st!=='idle'?`<a class="r3-link r3t-dir" href="${esc(dir)}" target="_blank" rel="noopener">Directions</a>`:''}</div>
       <button class="btn p r3-go" type="button" onclick="r3TruckWalk('${esc(s.id)}')">${walk?'Walk up':'See menu'}</button></div>`;
   }
   /* the card names the truck in front: the id r3.js just walked to (hereMenu), else the first bay (the street opens on it; r3.js built the card for its own "featured" stall, which can be another truck when none is open) */
   function patchCard(root,want){
-    const host=(root||document).querySelector('#r3card'), st=(root||document).querySelector('.r3-street[data-place="trucks"]'); if(!host||!st) return;
+    const host=(root||document).querySelector('#r3card'), st=(root||document).querySelector('.r3-street[data-place="restaurants"]'); if(!host||!st) return;
     const first=st.querySelector('.bay.stallbay[data-id]'), el=host.querySelector('.r3-card[data-id]'), sid=want||(first&&first.dataset.id)||(el&&el.dataset.id);
     if(!sid||(el&&el.classList.contains('r3t-card')&&el.dataset.id===sid)) return; const s=DB.stall(sid); if(!s||!isTruck(s)||!SAFE_ID.test(s.id)) return;
     host.innerHTML=cardFor(s); fitCard(st);
@@ -116,40 +116,23 @@
   /* the card grows with a long name or place (3 lines at 360 px): the truck stands on top of whatever height it really has, so its wheels and name are never covered */
   function fitCard(st){ if(!st) return; const go=()=>{ const c=st.querySelector('#r3card .r3-card'); if(!c) return; const h=Math.ceil(c.getBoundingClientRect().height); if(h>40) st.style.setProperty('--r3t-cardh',(h+10)+'px'); };
     go(); requestAnimationFrame(go); setTimeout(go,450); }
-  if(!window.__r3tFit&&window.addEventListener){ window.__r3tFit=1; window.addEventListener('resize',()=>{ const st=document.querySelector('.r3-street.trucks3d'); if(st) fitCard(st); }); }
-  /* nobody on the row has posted a spot: say so plainly and point owners at the one place that fixes it (SRVD), never filler trucks */
-  function postPanel(){
-    return `<section class="bay r3t-post" role="group" aria-label="Run a food truck? Post today’s spot"><div class="r3t-postin"><div class="r3-eb">Truck Row</div><div class="r3-cn">Run a food truck?</div>
-      <p>Post today’s spot in SRVD and your truck shows up here, lit and open, with directions. Nothing is posted yet for tonight.</p>
-      <button class="btn p" type="button" onclick="openForm.tab='truck';go('#/open')">Post my truck, free</button><a class="r3-link" href="https://srvd.pro/srvd/truck-route" target="_blank" rel="noopener">Set my weekly route</a></div></section>`;
-  }
-
-  /* ---------- Court('trucks'): wrapped on top of r3.js ---------- */
+  if(!window.__r3tFit&&window.addEventListener){ window.__r3tFit=1; window.addEventListener('resize',()=>{ const st=document.querySelector('.r3-street[data-place="restaurants"]'); if(st) fitCard(st); }); }
+  /* ---------- Court('restaurants'): wrapped on top of r3.js; each food truck bay on the street is mounted as the 3D truck ---------- */
   const _Court=window.Court;
   window.Court=function(place='hall'){
-    if(place!=='trucks'||R3.view==='regular'||(window.R3&&R3.view==='regular')) return _Court(place);
+    if(place!=='restaurants'||R3.view==='regular'||(window.R3&&R3.view==='regular')) return _Court(place);
     if(R3.sim){ try{ DB.stalls().forEach(s=>{ if(s.sample&&isTruck(s)&&s.stall!=='truck_munchor'){ s.preview=true; } }); }catch(e){} }   /* preview only: a sample truck stays on the row even once 3 real trucks exist (placeStalls drops plain examples then) */
     const v=_Court(place); if(!v||!v.querySelector) return v;
-    const street=v.querySelector('.r3-street[data-place="trucks"]'); if(!street) return v;
-    street.classList.add('trucks3d');
+    const street=v.querySelector('.r3-street[data-place="restaurants"]'); if(!street) return v;
     const track=street.querySelector('.track'), bays=[...(track?track.querySelectorAll('.bay.stallbay[data-id]'):[])];
-    /* order: real trucks that posted a spot, then the Sample trucks, then real trucks that have not posted (a stable sort; nothing else on the track moves) */
-    if(track&&bays.some(b=>{ const s=DB.stall(b.dataset.id); return isSample(s); })){
-      const rank=b=>{ const s=DB.stall(b.dataset.id); return isSample(s)?1:(s&&isTruck(s)&&stateFor(where(s))!=='idle')?0:2; };
-      const sorted=bays.map((b,i)=>({b,i,r:rank(b)})).sort((a,c)=>a.r-c.r||a.i-c.i).map(x=>x.b);
-      if(sorted.some((b,i)=>b!==bays[i])){ const ref=bays[bays.length-1].nextSibling; bays.forEach(b=>b.classList.remove('r3-edge-l','r3-edge-r')); sorted.forEach(b=>track.insertBefore(b,ref));
-        sorted[0].classList.add('r3-edge-l'); sorted[sorted.length-1].classList.add('r3-edge-r'); bays.splice(0,bays.length,...sorted); } }
-    bays.forEach(b=>{ const s=DB.stall(b.dataset.id); if(s&&isTruck(s)) mountBay(b,s); });
-    if(track){ let any=false; bays.forEach(b=>{ const s=DB.stall(b.dataset.id); if(s&&isTruck(s)&&!isSample(s)&&stateFor(where(s))!=='idle') any=true; });
-      if(!any) track.insertAdjacentHTML('beforeend',postPanel()); }
-    else { const stage=street.querySelector('#r3stage'); if(stage&&!stage.querySelector('.bay')) stage.innerHTML=`<div class="r3t-empty">${postPanel()}</div>`; }
+    bays.forEach(b=>{ const s=DB.stall(b.dataset.id); if(s&&isTruck(s)) mountBay(b,s); });   /* restaurants keep their own fronts; the order along the street is the row's own (nearest first) */
     patchCard(street.parentNode||v);
     return v;
   };
-  /* a sample truck has no stall page (no menu, no cart): a link, a chip or See all that points at one lands on Truck Row with the Sample note */
+  /* a sample truck has no stall page (no menu, no cart): a link, a chip or See all that points at one lands on Restaurant Row with the Sample note */
   const _SV=window.StallView;
   if(_SV) window.StallView=function(id){ let s=null; try{ s=DB.stall(id); }catch(e){}
-    if(isSample(s)){ try{ history.replaceState(null,'','#/trucks'); }catch(e){} setTimeout(()=>window.r3TruckSample&&window.r3TruckSample(),400); return window.Court('trucks'); }
+    if(isSample(s)){ try{ history.replaceState(null,'','#/restaurants'); }catch(e){} setTimeout(()=>window.r3TruckSample&&window.r3TruckSample(),400); return window.Court('restaurants'); }
     return _SV.apply(this,arguments); };
   const _here=window.hereMenu;
   window.hereMenu=function(id){ const r=_here?_here.apply(this,arguments):undefined; try{ patchCard(document,id); }catch(e){} return r; };
@@ -171,7 +154,7 @@
     if(win) return; const back=bayEl||document.activeElement;
     const el=document.createElement('div'); el.className='r3-trkwin'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',`${s.name}: the serving window`);
     el.innerHTML=`<div class="r3t-wbg"></div><div class="r3t-wstage"><div class="r3t-wph"></div></div>
-      <div class="r3t-wtop"><button class="r3-ib r3t-wclose" type="button" aria-label="Back to Truck Row">${typeof ic==='function'?ic('chevLeft'):'‹'}</button><div class="r3t-wname"><b>${esc(s.name)}</b><span>${esc(lineFor(w,'parked'))}</span></div></div>
+      <div class="r3t-wtop"><button class="r3-ib r3t-wclose" type="button" aria-label="Back to Restaurant Row">${typeof ic==='function'?ic('chevLeft'):'‹'}</button><div class="r3t-wname"><b>${esc(s.name)}</b><span>${esc(lineFor(w,'parked'))}</span></div></div>
       <div class="r3t-wmenu" aria-live="polite"><div class="r3-eb">At the window</div>${menuHtml(s)}<div class="r3t-wbtns"><button class="btn p r3t-wopen" type="button">See the full menu</button></div></div>`;
     document.body.appendChild(el); document.body.classList.add('r3-trkwin-open'); win={el,key:null};
     const key=e=>{ if(e.key==='Escape'){ e.stopPropagation(); closeWin(back); } else if(e.key==='Tab'){ const f=[...el.querySelectorAll('button,a[href]')].filter(n=>!n.disabled); if(!f.length) return; const i=f.indexOf(document.activeElement); if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&(i===f.length-1)){ e.preventDefault(); f[0].focus(); } } };
@@ -184,10 +167,10 @@
   };
 
   /* ---------- on the road: a few px of drift on the truck in front, transform only, still under reduced motion ---------- */
-  let raf=0; function idle(t){ raf=0; if(!motion()){ return; } const b=document.querySelector('.r3-street.trucks3d .bay.r3t-road.here .r3t-cv'); document.querySelectorAll('.r3t-cv.roll').forEach(c=>{ if(c!==b){ c.classList.remove('roll'); c.style.transform=''; } });
+  let raf=0; function idle(t){ raf=0; if(!motion()){ return; } const b=document.querySelector('.r3-street .bay.r3t-road.here .r3t-cv'); document.querySelectorAll('.r3t-cv.roll').forEach(c=>{ if(c!==b){ c.classList.remove('roll'); c.style.transform=''; } });
     if(b){ b.classList.add('roll'); b.style.transform=`translate3d(${(Math.sin(t/1800)*3).toFixed(2)}px,0,0)`; } raf=requestAnimationFrame(idle); }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&raf){ cancelAnimationFrame(raf); raf=0; } else if(!document.hidden&&!raf&&motion()) raf=requestAnimationFrame(idle); });
-  new MutationObserver(()=>{ if(!raf&&motion()&&!document.hidden&&document.querySelector('.r3-street.trucks3d .bay.r3t-road')) raf=requestAnimationFrame(idle); }).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(()=>{ if(!raf&&motion()&&!document.hidden&&document.querySelector('.r3-street .bay.r3t-road')) raf=requestAnimationFrame(idle); }).observe(document.body,{childList:true,subtree:true});
 
   window.R3Truck={stateFor,kickFor,lineFor,labelFor,wordmark,brandOf,logoOf};
 })();

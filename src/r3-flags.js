@@ -15,7 +15,7 @@
   const BAKED_AREAS=true;
   /* ONE SWITCH for the walk-in item label (r3-menu.js, K tg 10527/10529, hub #1228): a small glass label floating above the dish (name, price, status, distance), and the bottom card starts collapsed so the room shows. false = the walk-in exactly as before; a link can still turn it off (?flags=-walkinPill). */
   const WALKIN_PILL=true;
-  /* ONE SWITCH for the 3D Truck Row lane (r3-truck.js; truck lane T2, 11-23). GATED below, so a link can never turn it on for a visitor; ?flags=-truck3d turns it off (the plain Classic-style truck panels return). */
+  /* ONE SWITCH for the 3D food-truck lane (r3-truck.js; truck lane T2, 11-23). GATED below, so a link can never turn it on for a visitor; ?flags=-truck3d turns it off (the plain Classic-style truck panels return). */
   const TRUCK3D=true;
   /* ONE SWITCH for Drops on the street (drops-hood.js, plan drops-menuboard-1206; needs Munchor migration 0561): the "Dropping soon" row, the drop line on the street card, and the /d/<slug> page. ON since 12-07 (Munchor 0561 live, anon readers re-granted 0564). GATED: a link can never turn it on. */
   const DROPS_HOOD_ROW=true;
@@ -23,7 +23,7 @@
   const FEATURED_VISUAL=true;
   /* PREVIEW ONLY: ?trucksim=1 lets a reviewer see the 4 sample trucks (tagged Sample) with their example routes. false in this build (never on prod). */
   const TRUCK_SIM=false;
-  /* ONE SWITCH for the Sample trucks that fill Truck Row (K tg 11211): while fewer than 3 real trucks have posted a spot, up to 3 trucks badged "Sample" (generic names, nothing orderable) stand after the real posted ones. false = Truck Row exactly as before; a link can still turn it off (?flags=-sampleTrucks). Needs truck3d. */
+  /* ONE SWITCH for the Sample trucks that fill the food trucks on Restaurant Row (K tg 11211): while fewer than 3 real trucks have posted a spot, up to 3 trucks badged "Sample" (generic names, nothing orderable) stand after the real posted ones. false = the trucks exactly as before; a link can still turn it off (?flags=-sampleTrucks). Needs truck3d. */
   const SAMPLE_TRUCKS=true;
   const DEFAULT=['r3','hideBlankScenes',...(TRUCK3D?['truck3d']:[]),...(SAMPLE_TRUCKS?['sampleTrucks']:[]),...(BAKED_AREAS?['bakedAreas']:[]),...(WALKIN_PILL?['walkinPill']:[]),...(SHOP_ROW?['retailLane']:[]),...(SSO?['sso']:[]),...(FRONT_PLATE?['frontPlate']:[]),...(COUNTER_SHELF?['counterShelf']:[]),...(DROPS_HOOD_ROW?['dropsHoodRow']:[]),...(FEATURED_VISUAL?['featuredVisual']:[])];   // nerraRoom and showUnclaimed stay OFF (no public yes / unclaimed fronts stay hidden); verifiedVisits OFF: the Coming soon: Verified visits pill is gone (11-25); the real check lives in the Munchor app, no per-review data here
   const LOCKED=['r3'];
