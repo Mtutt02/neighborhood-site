@@ -19,7 +19,7 @@ function apply(v,s){
   const cat=box.querySelector(':scope > .fh-cat');
   if(wantsQuote(s)){
     const b=document.createElement('template'); b.innerHTML=quoteBtn(s).trim();
-    if(cat&&!cat.hidden&&cat.style.display!=='none') cat.appendChild(b.content.firstChild);
+    if(cat&&!cat.hidden&&cat.style.display!=='none'){ const at=cat.querySelector('.fh-crowd'); if(at) cat.insertBefore(b.content.firstChild,at); else cat.appendChild(b.content.firstChild); }   /* right under the package cards */
     else { const top=box.querySelector(':scope > .r3-pghd')||box.firstElementChild; if(top) top.after(b.content.firstChild); }
   }
   if(!cat||cat.hidden||cat.style.display==='none'||!isCaterer(s)) return;

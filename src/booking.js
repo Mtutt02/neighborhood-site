@@ -74,7 +74,7 @@ const Booking=(()=>{
   }
   function paintForm(st,k){
     const f=draft.f, dep=k.depositCents?usd(k.depositCents):'', pic=k.photo?`<img src="${esc(k.photo)}" alt="" draggable="false">`:logoTile(st,'ev'), today=bkIso(new Date());
-    openSheet(`<div class="fh-bk bk-form"><div class="fh-bkpic">${pic}</div>
+    openSheet(`<div class="fh-bk bk-form">${k.quote?'':`<div class="fh-bkpic">${pic}</div>`}
       <h2 class="sign fh-bkname" id="bk-title">${k.quote?'Request a quote':esc(k.name)}</h2>
       <p class="sm muted bk-sub">${k.quote?`${esc(st.name)} · tell them about your event and they send you a price`:`${esc(st.name)} · ${usd(k.priceCents)}${k.perPerson?' per person':''}${k.serves?` · feeds ${k.serves}`:''}${dep?` · ${dep} deposit`:''}`}</p>
       <div class="field"><label for="bk_date">Event date</label><input class="input" id="bk_date" type="date" min="${today}" value="${esc(f.date)}" oninput="Booking.set('date',this.value)" aria-describedby="bk_e_date"><div class="fh-err" id="bk_e_date" role="alert"></div></div>
