@@ -434,6 +434,7 @@ body:has(#scrim.show) .toast{bottom:auto!important;top:calc(14px + env(safe-area
 .fh-none-near.stack>.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;white-space:normal;text-align:center}
 .fh-plate em.bk.tk{color:#7fd3a6;border-color:rgba(127,211,166,.55)}
 .fh-truckpost{text-align:left}
+.fh-ahead.tk{background:none;color:var(--gold,#d4b26a);border-color:currentColor}
 .fh-open-now[hidden]{display:none}
 
 /* ---------- claim your page (claim.js): neighborhood.munchor.com/claim/<link> ---------- */

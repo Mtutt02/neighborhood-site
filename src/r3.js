@@ -689,8 +689,8 @@ R.focusTag=id=>{ const st=qs('.r3-street'); if(!st) return; qa('.r3-tag.t1',st).
 function sheetHtml(s){
   if(s.unclaimed) return unclaimedHtml(s,'diner');
   const sc=R.score(s), real=s.live, dist=reachShort(s);
-  const meta=[pill(s),real?'<span class="r3-pill claimed">Owner-claimed</span>':(s.claimed?'<span class="r3-pill claimed">Owner-claimed</span>':'<span class="r3-pill">Example, not a real kitchen</span>'),dist?`<span class="r3-dist">${esc(dist)}</span>`:''].join('');
-  const where=s.place==='trucks'&&real?`<p class="r3-p">${ic('pin','xs')} ${esc(truckShort(s))}</p>`:'';
+  const meta=[pill(s),s.kind==='truck'?'<span class="r3-pill">Food truck</span>':'',real?'<span class="r3-pill claimed">Owner-claimed</span>':(s.claimed?'<span class="r3-pill claimed">Owner-claimed</span>':'<span class="r3-pill">Example, not a real kitchen</span>'),dist?`<span class="r3-dist">${esc(dist)}</span>`:''].join('');
+  const where=s.kind==='truck'&&real?`<p class="r3-p">${ic('pin','xs')} ${esc(truckShort(s))}</p>`:'';
   const nrev=sc?`<span class="r3-rv">${plural(sc.n,'review')}</span>`:'<span class="r3-rv">No reviews yet</span>';
   return `<div class="r3-sh"><div class="r3-top"><div class="grow"><div class="r3-h">${esc(s.name)}</div><div class="r3-meta">${meta}</div></div>${sc?scoreHtml(sc):''}</div>
     ${farNote(s)}<div class="r3-btns r3-peekend"><button class="btn p" type="button" onclick="r3WalkIn('${s.id}')">${ic('door','sm')} ${lineFor(s)}</button>

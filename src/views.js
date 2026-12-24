@@ -339,7 +339,7 @@ function orderNow(place=''){
     return `<button class="nb-card" onclick="go('#/stall/${s.id}')" aria-label="${esc(s.name)}, ${esc(s.cuisine)}${where?', '+esc(where):''}. ${esc(st)}. See menu">
       ${stallPic(s,'nb-cpic')}${logoSrc(s)&&hasPic(s)?`<span class="nb-clogo"><img src="${esc(logoSrc(s))}" alt="" loading="lazy" draggable="false" onerror="this.parentNode.remove()"></span>`:''}
       <span class="nb-cbody"><b class="nb-cname">${esc(s.name)}</b><span class="nb-cmeta">${esc(s.cuisine)}${where?` · ${esc(where)}`:''}</span>
-      ${hasCatering(s)?`<span class="fh-aheadrow"><span class="fh-ahead">Books ahead</span><span class="fh-from">Catering from ${usd(Math.min(...s.packages.filter(k=>!k.soldOut).map(k=>k.priceCents)))}</span></span>`:''}<span class="nb-cst${closed?' off':''}"><i></i>${esc(st)}</span></span></button>`; };
+      ${hasCatering(s)||s.kind==='truck'?`<span class="fh-aheadrow">${s.kind==='truck'?'<span class="fh-ahead tk">Food truck</span>':''}${hasCatering(s)?`<span class="fh-ahead">Books ahead</span><span class="fh-from">Catering from ${usd(Math.min(...s.packages.filter(k=>!k.soldOut).map(k=>k.priceCents)))}</span>`:''}</span>`:''}<span class="nb-cst${closed?' off':''}"><i></i>${esc(st)}</span></span></button>`; };
   return `<section class="nb-now" aria-labelledby="nbnow">
     <div class="px"><div class="row nb-nowhd"><div class="grow"><div class="fh-kicker">Real kitchens</div><h2 class="sign nb-h2" id="nbnow">Order now</h2></div>
       ${Near.me?'':`<button class="btn sm ghost nb-where" onclick="whereSheet()">${ic('pin','sm')} Near me</button>`}</div>
