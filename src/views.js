@@ -178,7 +178,7 @@ window.addDish=function(id,node){
     const x0=from.left+from.width/2-28,y0=from.top+from.height/2-28,x1=t.left+t.width/2-28,y1=t.top-6;
     f.style.left='0';f.style.top='0';
     f.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-80}px) scale(.85) rotate(-14deg)`},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.5}],{duration:560,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>f.remove(); }
-  toast(d.name+' added to your cart');
+  toast(d.name+' added to your cart'+(d.noticeHours?`. It needs ${d.noticeHours} hrs notice: you pick the date at checkout.`:''));
 };
 
 /* ============================================================
@@ -460,7 +460,7 @@ function hereMenu(id){
   const cateringOnly=(!menuPages(s).length||s.service)&&s.live&&(s.packages||[]).length>0;   /* no plates: the catering line is the whole menu */
   return `<div class="gap24"></div><div class="fh-kicker">You’re at</div>
     <div class="row fh-herehd"><div class="sign grow" style="font-size:26px">${esc(s.name)}</div><button class="btn sm ghost" onclick="go('#/stall/${s.id}')">See full menu ${ic('chevRight','sm')}</button></div>
-    <p class="sm muted" style="margin:2px 0 8px">${esc(s.cuisine)}${s.popup?' · Pop-up kitchen':''} · ~${s.wait} min · ${s.live?(isClosed(s)?`<b class="fh-closedtxt">${esc(Status.text(s))}</b>`:`<b class="fh-livetxt">${esc(Status.text(s)||'Live: taking orders')}</b>`):(s.claimed?'Opening soon: ordering isn’t open yet':notLive(s)==='Preview'?'Preview: not taking orders yet':'Example: not a real kitchen, can’t be ordered from')}</p>
+    <p class="sm muted" style="margin:2px 0 8px">${esc(s.cuisine)}${s.popup?' · Pop-up kitchen':''} · ${waitText(s)} · ${s.live?(isClosed(s)?`<b class="fh-closedtxt">${esc(Status.text(s))}</b>`:`<b class="fh-livetxt">${esc(Status.text(s)||'Live: taking orders')}</b>`):(s.claimed?'Opening soon: ordering isn’t open yet':notLive(s)==='Preview'?'Preview: not taking orders yet':'Example: not a real kitchen, can’t be ordered from')}</p>
     ${(ds.length&&!cateringOnly)?`<div class="nb-menuanchor" data-menu-for="${esc(s.name)}"></div>`:''}
     ${cateringOnly?'':menuBook(s,{cap:6})}
     ${cateringTease(s)}
@@ -639,6 +639,12 @@ window.walkUp=function(id,node,enter){
 /* ============================================================
    A STALL — standing at the counter
    ============================================================ */
+/* The shop's wait line. A kitchen whose every dish needs lead time says so instead of "~15 min" (hub munchor #1526); a mix keeps the wait and names the longest notice. */
+function waitText(s){
+  const ds=DB.dishes(s.id).filter(d=>!d.soldOut), n=maxNotice(ds);
+  if(!n||!s.live) return `~${s.wait} min`;
+  return ds.every(d=>d.noticeHours)?esc(noticeLabel(n)):`~${s.wait} min · some items need ${n} ${n===1?'hr':'hrs'} notice`;
+}
 /* Pre-orders: never let a neighbor think it is hot and ready now. "Pre-order · pickup Sat 11/22 · order by Thu 6 PM". */
 const _wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const fmtDay=t=>{ const x=new Date(t); return `${_wd[x.getDay()]} ${x.getMonth()+1}/${x.getDate()}`; };
@@ -662,7 +668,7 @@ function preBlock(pre,now=Date.now()){
 function dishRow(d,s,tray){
   const pre=preorderInfo(d);
   return `<div class="fh-dish${d.soldOut?' gone':''}">${foodPic(d)}
-    <div class="grow"><b>${esc(d.name)}</b>${d.tag?` <span class="fh-tag">${esc(d.tag)}</span>`:''}<br><span class="sm muted">${esc(d.desc||'')}</span>${d.priceCents==null?'':`<br><em>${money(d.priceCents)}</em>`}${pre?preBlock(pre):''}</div>
+    <div class="grow"><b>${esc(d.name)}</b>${d.tag?` <span class="fh-tag">${esc(d.tag)}</span>`:''}<br><span class="sm muted">${esc(d.desc||'')}</span>${d.priceCents==null?'':`<br><em>${money(d.priceCents)}</em>`}${d.noticeHours?`<span class="fh-notice" data-notice="${d.noticeHours}">${esc(noticeLabel(d.noticeHours))}</span>`:''}${pre?preBlock(pre):''}</div>
     ${Tray.qtyOf(d.id)?`<span class="fh-q">${Tray.qtyOf(d.id)}</span>`:''}${!s.live?'':d.soldOut?'<span class="fh-tag">Sold out</span>':Drops&&Drops.holdFor(d)?`<span class="fh-tag">${esc(Drops.holdFor(d))}</span>`:pre&&pre.closed?'<span class="fh-tag">Closed</span>':Near.tooFar(s)?'<span class="fh-tag">Too far</span>':`<button class="fh-add lg" aria-label="${d.custom?'Choose options for':'Add'} ${esc(d.name)}" onclick="addDish('${d.id}',this)">${ic('plus')}</button>`}</div>`;
 }
 /* #/s/<name>: the store a share link names. Waits for the live menu on a first visit; a name two stores share, or none does, says so. */
@@ -749,6 +755,18 @@ window.optAdd=function(btn){ const d=DB.dish(optState.id); { const st=d&&DB.stal
    THE TRAY → one order, a ticket per stall, one pager
    ============================================================ */
 const trayForm={};
+/* Lead time in the cart (hub munchor #1526): says which dish needs how much notice and asks for a date and time at least that far out. payStall refuses without one; the server refuses too. */
+const pad2=n=>String(n).padStart(2,'0');
+const localInput=ms=>{ const x=new Date(ms); return `${x.getFullYear()}-${pad2(x.getMonth()+1)}-${pad2(x.getDate())}T${pad2(x.getHours())}:${pad2(x.getMinutes())}`; };
+function noticeNeeded(ls){ const n=maxNotice(ls.map(l=>l.d)); return n; }
+function noticeBlock(sid,s,ls,c,del){
+  const n=noticeNeeded(ls); if(!n) return '';
+  const who=ls.filter(l=>l.d.noticeHours).map(l=>l.d.name), earliest=Date.now()+n*36e5, id='when_'+s.liveId;
+  return `<div class="fh-notice-box" role="group" aria-labelledby="${id}_h"><p class="fh-notice-h" id="${id}_h"><b>${esc(who.join(', '))}</b> ${who.length>1?'need':'needs'} ${n} ${n===1?'hour':'hours'} notice.</p>
+    <label class="xs muted" for="${id}">Choose a ${del?'delivery':'pickup'} date and time at least ${n} ${n===1?'hour':'hours'} from now</label>
+    <input class="input" id="${id}" type="datetime-local" min="${localInput(earliest)}" value="${esc(c.when||'')}" onchange="setWhen('${sid}',this.value)">
+    <p class="fh-err fh-werr" data-werr="${sid}" role="alert">${esc(c.whenErr||'')}</p></div>`;
+}
 function TrayView(){
   const lines=Tray.lines();
   if(!lines.length) return scr(`${topbar()}<div class="px"><div class="empty" style="padding-top:60px"><div class="sign">Your cart is empty</div><div class="hand">pick a kitchen to start</div><div class="gap16"></div><button class="btn" onclick="goBack('#/')">Find food</button>${Auth.user()?`<div class="gap8"></div><button class="btn ghost" onclick="go('#/orders')">Your orders</button>`:''}</div></div>`);
@@ -770,8 +788,9 @@ function TrayView(){
       ${isClosed(s)?`<div class="fh-reach far">${ic('clock','sm')}<span><b>${esc(s.name)}</b>: ${esc(Status.text(s))}. You can check out once they’re taking orders again.</span></div>`:''}
       ${rr.far?`<div class="fh-reach far">${ic('pin','sm')}<span><b>${esc(s.name)}</b> is in <b>${esc(rr.cityState||'another area')}</b>, ${esc(Near.fmt(rr.mi))} from you. This is pickup there, not delivery to you.</span></div>`
         :s.delivery&&!canDel&&s.pickup?`<p class="xs muted" style="margin:6px 0 0">${esc(s.name)} delivers within ${rr.radius} mi; you’re ${esc(Near.fmt(rr.mi))} away, so this one is pickup.</p>`:''}
-      ${ls.map(l=>`<div class="ln">${foodPic(l.d,'sm')}<span class="grow">${esc(l.d.name)}${l.sel.length?`<br><span class="xs muted">${esc(l.sel.map(x=>x.name).join(', '))}</span>`:''}<br><span class="sm muted">${money(l.unit)}${l.d.preorder?' · '+esc(preorderInfo(l.d).short):''}</span></span>
+      ${ls.map(l=>`<div class="ln">${foodPic(l.d,'sm')}<span class="grow">${esc(l.d.name)}${l.sel.length?`<br><span class="xs muted">${esc(l.sel.map(x=>x.name).join(', '))}</span>`:''}<br><span class="sm muted">${money(l.unit)}${l.d.preorder?' · '+esc(preorderInfo(l.d).short):''}${l.d.noticeHours?' · '+esc(noticeLabel(l.d.noticeHours)):''}</span></span>
         <span class="fh-qty"><button aria-label="One less ${esc(l.d.name)}" onclick="Tray.setQty('${l.key}',${l.q-1});render()">${ic('minus','sm')}</button><span>${l.q}</span><button aria-label="One more ${esc(l.d.name)}" onclick="Tray.setQty('${l.key}',${Math.min(50,l.q+1)});render()">${ic('plus','sm')}</button></span></div>`).join('')}
+      ${noticeBlock(sid,s,ls,c,del)}
       ${s.pickup&&canDel?`<div class="seg fh-seg2" role="tablist" aria-label="Pickup or delivery from ${esc(s.name)}"><button role="tab" aria-selected="${!del}" class="${!del?'on':''}" onclick="setFulfil('${sid}','pickup')">${ic('bag','sm')}Pickup</button><button role="tab" aria-selected="${del}" class="${del?'on':''}" onclick="setFulfil('${sid}','delivery')">${ic('car','sm')}Delivery</button></div>`
         :`<p class="xs muted fh-mode">${ic(del?'car':'bag','xs')} ${del?'Delivery':'Pickup'} only. ${del?'':'You get the pickup spot as soon as it’s paid.'}</p>`}
       ${del?`<div class="field" style="margin-top:10px"><label for="addr_${s.liveId}">Deliver to</label><input class="input" id="addr_${s.liveId}" autocomplete="street-address" value="${esc(c.address)}" placeholder="Street, city, ZIP" enterkeyhint="done" oninput="Checkout.st('${s.liveId}').address=this.value"></div>

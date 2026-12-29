@@ -264,7 +264,7 @@ function legalGate(then){
    CHECKOUT: one order per kitchen (the server prices it), then Stripe's card form
    ============================================================ */
 const Checkout={by:{},safety:false,
-  st(storeId){ return this.by[storeId]||(this.by[storeId]={fulfillment:'pickup',tipPct:0,address:'',quote:null,attempt:null,pay:'card',phone:'',phoneSet:false,phoneErr:''}); }
+  st(storeId){ return this.by[storeId]||(this.by[storeId]={fulfillment:'pickup',tipPct:0,address:'',quote:null,attempt:null,pay:'card',phone:'',phoneSet:false,phoneErr:'',when:'',whenErr:''}); }
 };
 
 /* The customer's mobile for a delivery: the driver calls or texts it. Same rule as the server (a US number, area code and exchange start 2-9),
@@ -399,10 +399,19 @@ async function payCredits(order,s,undo,btn){
 function groupLines(stallId){ return Tray.lines().filter(l=>l.d.stallId===stallId); }
 function tipCents(c,sub){ return Math.round(sub*c.tipPct/100); }
 /* the idempotency key belongs to exactly this request: change the dishes, the tip, the address or the phone and it is a new order, tap twice and it is the same one */
-function attemptKey(storeId,lines,c,tip,phone){
-  const sig=JSON.stringify([lines.map(l=>[l.productId,l.qty,(l.optionIds||[]).join(',')]).sort(),c.fulfillment,c.fulfillment==='delivery'?c.address.trim():'',tip,c.fulfillment==='delivery'?phone:'']);
+function attemptKey(storeId,lines,c,tip,phone,when=''){
+  const sig=JSON.stringify([lines.map(l=>[l.productId,l.qty,(l.optionIds||[]).join(',')]).sort(),c.fulfillment,c.fulfillment==='delivery'?c.address.trim():'',tip,c.fulfillment==='delivery'?phone:'',when]);
   if(!c.attempt||c.attempt.sig!==sig) c.attempt={sig,key:(crypto.randomUUID?crypto.randomUUID():uid('k')+uid('k'))};
   return c.attempt.key;
+}
+/* Lead time (hub munchor #1526): the date a cart with a notice dish must carry, and why a date is refused. Returns the ISO time, or '' with the reason on the cart. */
+window.setWhen=function(stallId,v){ const s=DB.stall(stallId); if(!s) return; const c=Checkout.st(s.liveId); c.when=v||''; c.whenErr=''; const e=document.querySelector(`[data-werr="${stallId}"]`); if(e) e.textContent=''; const i=$('#when_'+s.liveId); if(i) i.removeAttribute('aria-invalid'); };
+function whenFor(stallId,s,group){
+  const n=maxNotice(group.map(l=>l.d)); if(!n) return {need:0,iso:''};
+  const c=Checkout.st(s.liveId), t=c.when?new Date(c.when).getTime():NaN, fail=m=>{ c.whenErr=m; const e=document.querySelector(`[data-werr="${stallId}"]`); if(e){ e.textContent=m; e.scrollIntoView({block:'center',behavior:prefersMotion?'smooth':'auto'}); } const i=$('#when_'+s.liveId); if(i){ i.setAttribute('aria-invalid','true'); } return {need:n,iso:'',err:m}; };
+  if(!isFinite(t)) return fail(`Pick a ${c.fulfillment==='delivery'?'delivery':'pickup'} date and time first. This order needs ${n} ${n===1?'hour':'hours'} notice.`);
+  if(t<Date.now()+n*36e5-12e4) return fail(`That is too soon. This order needs ${n} ${n===1?'hour':'hours'} notice, so pick a time after ${new Date(Date.now()+n*36e5).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`);
+  return {need:n,iso:new Date(t).toISOString()};
 }
 window.setFulfil=function(stallId,mode){ const s=DB.stall(stallId); if(!s)return; const c=Checkout.st(s.liveId); c.fulfillment=mode; render(); };
 window.setTip=function(stallId,pct){ const s=DB.stall(stallId); if(!s)return; Checkout.st(s.liveId).tipPct=pct; render(); };
@@ -421,6 +430,7 @@ window.payStall=async function(stallId,btn){
   const again=()=>payStall(stallId,document.querySelector(`[data-pay="${stallId}"]`));
   if(DEMO_CR){ toast('Sample cart: nothing was ordered'); return; }
   if(!sb){ toast('Ordering is offline right now'); return; }
+  const when=whenFor(stallId,s,groupLines(stallId)); if(when.err) return;   /* a notice dish needs a date far enough out: checked before sign-in, nothing is created until it has one */
   if(!Auth.user()) return signIn({then:again});
   try{ await Legal.load(); }catch(e){ toast('No connection. Try again.'); return; }
   if(!Legal.has('terms')||!Legal.has('privacy')) return legalGate(again);
@@ -436,7 +446,7 @@ window.payStall=async function(stallId,btn){
   const old=btn.innerHTML; btn.dataset.busy='1'; btn.disabled=true; btn.innerHTML='<span>Placing your order…</span>';
   const undo=msg=>{ btn.dataset.busy=''; btn.disabled=false; btn.innerHTML=old; if(msg) showErr(stallId,msg); };
   try{ if(indie&&!Legal.has('foodhall_safety')) await Legal.record(['foodhall_safety']); }catch(e){ return undo('We couldn’t save your food safety agreement. Check your connection and try again.'); }
-  const body={action:'create',sourceApp:LIVE.app,storeId:s.liveId,fulfillment:c.fulfillment,idempotencyKey:attemptKey(s.liveId,lines,c,tip,phone),lines,tipCents:tip,
+  const body={action:'create',sourceApp:LIVE.app,storeId:s.liveId,fulfillment:c.fulfillment,idempotencyKey:attemptKey(s.liveId,lines,c,tip,phone,when.iso),lines,tipCents:tip,...(when.iso?{pickupTime:when.iso}:{}),
     ...(c.fulfillment==='delivery'?{deliveryAddress:c.address.trim(),deliveryPhone:phone,expectedSurchargeCents:c.quote.surcharge,expectedDeliveryFeeCents:c.quote.fee}:{})};
   const r=await fn(body);
   if(r.status!==200||!r.data.order||!UUID.test(String(r.data.order.orderId||''))){

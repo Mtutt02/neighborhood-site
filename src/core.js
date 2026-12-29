@@ -10,6 +10,14 @@ const prefersMotion = (()=>{try{return matchMedia('(prefers-reduced-motion: no-p
 const $ = (s,r=document)=>r.querySelector(s);
 const el = (h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
 const money = c => c==null?'':'$'+(c/100).toFixed(2);
+/* Lead time (hub munchor #1526). A dish needs notice when its notice_hours (0570) is set, else when its description says "48 hours notice".
+   Same rule as the order function (supabase/functions/_shared/noticeHours.ts): the column wins, 1..720 hours. */
+const NOTICE_RE=/(\d{1,3})\s*[-\u2010-\u2013 ]?\s*(hours?|hrs?|days?)\b['\u2019]?\s*(?:of\s+)?(?:advance\s+)?notice\b/i;
+function noticeFromText(t){ const m=NOTICE_RE.exec(String(t||'')); if(!m) return 0; const n=Number(m[1])*(/^d/i.test(m[2])?24:1); return n>=1&&n<=720?n:0; }
+function noticeOf(column,desc,name){ const c=Number(column); return Number.isInteger(c)&&c>=1&&c<=720?c:(noticeFromText(desc)||noticeFromText(name)); }
+const noticeLabel=h=>`Order ${h} ${h===1?'hr':'hrs'} ahead`;
+/* the longest lead time among the dishes in a cart group (0 = none) */
+const maxNotice=ds=>ds.reduce((n,d)=>Math.max(n,(d&&d.noticeHours)||0),0);
 const uid = (p='id')=> p+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const esc = s => (s==null?'':String(s)).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 /* Option ids come from products.option_groups, which the store owner writes and anyone can read. Only plain tokens (real ids look like g1o1) are kept; an option with any other id is dropped at load, so it never reaches a page. */
@@ -407,6 +415,8 @@ async function loadLive(){
        the plate query below is untouched, so a database without these columns just shows every dish as a dish, as before */
     const pkgP=fetch(`${LIVE.url}/rest/v1/products?select=id,is_package,serves,deposit_cents,video_url&or=(is_package.eq.true,name.ilike.*%5Bpkg%5D*,description.ilike.Package*)`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     const preP=fetch(`${LIVE.url}/rest/v1/products?select=id,preorder_ready_at,preorder_cutoff_at&preorder=eq.true`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+    /* per-dish lead time (0570). Asked separately and fail-open like the pre-order dates: a database without the column just falls back to reading the description */
+    const noticeP=fetch(`${LIVE.url}/rest/v1/products?select=id,notice_hours&notice_hours=not.is.null`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     /* Restaurant Row restaurants their owners published (0492). Fail-open: a database without the function just has none. */
     /* owner-picked stall looks (0493). Fail-open: a database without the function just means automatic looks. */
     const picksP=fetch(`${LIVE.url}/rest/v1/rpc/neighborhood_stall_picks`,{method:'POST',headers:{...h,'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
@@ -427,6 +437,7 @@ async function loadLive(){
     const stalls=st.filter(s=>isId(s.id)&&!s.is_sample&&!/\btest\b/i.test(s.name)).map(s=>({...s,avatar_url:httpsOnly(s.avatar_url)})).map(liveStall), ids=new Set(stalls.map(s=>s.liveId));
     const pkgRows=new Map((Array.isArray(await pkgP)?await pkgP:[]).filter(x=>x&&isId(x.id)).map(x=>[x.id,x]));
     const preRows=new Map((Array.isArray(await preP)?await preP:[]).filter(x=>x&&isId(x.id)).map(x=>[x.id,x]));
+    const noticeRows=new Map((Array.isArray(await noticeP)?await noticeP:[]).filter(x=>x&&isId(x.id)).map(x=>[x.id,x]));
     const flagged=new Set([...pkgRows.values()].filter(x=>x.is_package===true).map(x=>x.id)), goodRows=pr.filter(p=>isId(p.id)&&ids.has(p.store_id)&&p.price_cents>0), isPkg=p=>isPackageRow(p,flagged);
     const packages=goodRows.filter(isPkg).map(p=>packageOf(p,pkgRows.get(p.id),httpsOnly,now));
     const validTime=v=>{ const t=Date.parse(v||''); return isFinite(t)?new Date(t).toISOString():''; };
@@ -436,7 +447,7 @@ async function loadLive(){
       /* a dish with options opens the picker (optionSheet); the server re-prices every choice */
       section:String(p.category||'').trim().slice(0,40),menuId:isId(p.menu_id)?p.menu_id:'',
       custom:cleanGroups(p.option_groups).length>0,groups:cleanGroups(p.option_groups),preorder:!!p.preorder,
-      preorderReadyAt:validTime((preRows.get(p.id)||{}).preorder_ready_at),preorderCutoffAt:validTime((preRows.get(p.id)||{}).preorder_cutoff_at),tag:''}));
+      preorderReadyAt:validTime((preRows.get(p.id)||{}).preorder_ready_at),preorderCutoffAt:validTime((preRows.get(p.id)||{}).preorder_cutoff_at),noticeHours:noticeOf((noticeRows.get(p.id)||{}).notice_hours,p.description,p.name),tag:''}));
     stalls.forEach(st=>{ st.packages=packages.filter(k=>k.stallId===st.id); });
     /* each store's menus, same fields and the same live-now rule as Munchor Food Hall (src/lib/menuSchedule.ts) */
     const menus=(Array.isArray(mn)?mn:[]).filter(m=>isId(m.id)&&ids.has(m.store_id)).map(m=>({id:m.id,stallId:'live_'+m.store_id,name:String(m.name||'Menu').slice(0,40),sort:Number(m.sort)||0,

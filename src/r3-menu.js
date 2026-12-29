@@ -84,7 +84,7 @@ function pillWords(s,d){
     if(t&&t.book) return {name:String(d.name||''),price:d.priceCents==null?'':priceTxt(d.priceCents),line2:'Booking open'};
     if(t&&!t.open&&!t.reopens&&t.paused) return {name:String(d.name||''),price:d.priceCents==null?'':priceTxt(d.priceCents),line2:'Coming soon'};
     if(typeof Near!=='undefined'&&Near.tooFar(s)) st='Too far'; else if(t) st=t.open?'Open':'Closed'; }
-  return {name:String(d.name||''),price:d.priceCents==null?'':priceTxt(d.priceCents),line2:[st,mi].filter(Boolean).join(' · ')};
+  return {name:String(d.name||''),price:d.priceCents==null?'':priceTxt(d.priceCents),line2:[st,d.noticeHours?noticeLabel(d.noticeHours):'',mi].filter(Boolean).join(' · ')};
 }
 window.R3Menu=Object.assign(window.R3Menu||{},{pillWords});
 
@@ -98,7 +98,7 @@ function stageHtml(P){
 }
 function cardHtml(P){
   const it=P.items[P.st.idx], d=it.d, ok=canBuy(P,d), why=closedWhy(P,d);
-  return `<div class="r3-top"><div class="grow"><div class="r3-eb">${esc(labelOf(P))}</div><div class="r3-cn r3m-name">${esc(d.name)}</div>${d.desc?`<p class="r3-sub r3m-desc">${esc(d.desc)}</p>`:''}</div>${d.priceCents==null?'':`<div class="r3-price">${money(d.priceCents)}</div>`}</div>
+  return `<div class="r3-top"><div class="grow"><div class="r3-eb">${esc(labelOf(P))}</div><div class="r3-cn r3m-name">${esc(d.name)}</div>${d.desc?`<p class="r3-sub r3m-desc">${esc(d.desc)}</p>`:''}${d.noticeHours?`<span class="fh-notice" data-notice="${d.noticeHours}">${esc(noticeLabel(d.noticeHours))}</span>`:''}</div>${d.priceCents==null?'':`<div class="r3-price">${money(d.priceCents)}</div>`}</div>
     <div class="r3-btns">${d.custom&&ok?`<button class="btn" type="button" data-act="opts">Make it mine</button>`:`<button class="btn" type="button" data-act="detail">Details</button>`}
       ${ok?`<button class="btn p" type="button" data-act="add">Add · ${money(d.priceCents)}</button>`:`<button class="btn" type="button" disabled>${esc(why||'Not available')}</button>`}</div>`;
 }
@@ -111,7 +111,7 @@ function listHtml(P){
   const rows=P.items.map((it,i)=>{ const d=it.d, ok=canBuy(P,d), q=Tray.qtyOf(d.id);
     const head=P.cats&&(i===0||P.items[i-1].si!==it.si)?`<h3 class="r3m-sh" data-si="${it.si}">${esc(P.secs[it.si].name)}<span>${P.secs[it.si].dishes.length}</span></h3>`:'';
     return head+`<div class="r3m-row${i===P.st.idx?' cur':''}${d.soldOut?' gone':''}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(d.name)}${d.priceCents==null?'':', '+priceTxt(d.priceCents)}. Open card"><span class="r3m-thumb${vesPic(d,P.s,54)?' v':''}">${vesPic(d,P.s,54)||picHtml(d,P.s,false)}</span>
-      <span class="r3m-rt"><b>${esc(d.name)}</b>${d.desc?`<small>${esc(d.desc)}</small>`:''}${d.priceCents==null?'':`<em>${priceTxt(d.priceCents)}${d.custom?' · options':''}</em>`}</span>
+      <span class="r3m-rt"><b>${esc(d.name)}</b>${d.desc?`<small>${esc(d.desc)}</small>`:''}${d.priceCents==null?'':`<em>${priceTxt(d.priceCents)}${d.custom?' · options':''}${d.noticeHours?' · '+esc(noticeLabel(d.noticeHours)):''}</em>`}</span>
       ${ok?`<button type="button" class="r3m-add" data-act="add" aria-label="${d.custom?'Choose options for':'Add'} ${esc(d.name)}">${q?`<i>${q}</i>`:ic('plus')}</button>`:(d.soldOut?`<span class="r3m-no">Sold out</span>`:'')}</div>`; }).join('');
   const why=Near.tooFar(P.s)?'Too far to order from here. You can look at the whole menu.':!P.s.live?(P.s.claimed?'Ordering opens when this restaurant goes live.':P.s.preview?'Coming soon: you can look at the menu. Ordering opens when the owner claims this page.':'Example stall: you can look, not order.'):isClosed(P.s)?`${Status.text(P.s)||'Closed now'}. You can look; ordering opens when they do.`:!P.page.live?`${P.page.note||'Later'}. You can look now; ordering opens then.`:'';
   return `${chipsHtml(P,'sticky')}${why?`<p class="r3m-note">${ic('clock','sm')}<span>${esc(why)}</span></p>`:''}<div class="r3m-list">${rows}</div>`;
@@ -122,7 +122,7 @@ function sheetHtml(P,i){
     <div class="r3-eb">${esc(P.cats?P.secs[it.si].name+' · ':'')}${esc(P.s.name)}</div>
     <div class="r3-top"><div class="grow"><div class="r3-h">${esc(d.name)}</div></div>${d.priceCents==null?'':`<div class="r3-price">${money(d.priceCents)}</div>`}</div>
     ${d.desc?`<p class="r3-p">${esc(d.desc)}</p>`:'<p class="r3-p mute">The kitchen has not added a description yet.</p>'}
-    <div class="r3-meta">${statusPill(P.s)}${P.s.wait&&P.s.live?`<span class="r3-dist">Ready in about ${P.s.wait} min</span>`:''}</div>
+    <div class="r3-meta">${statusPill(P.s)}${d.noticeHours?`<span class="r3-dist fh-notice-txt">${esc(noticeLabel(d.noticeHours))}</span>`:P.s.wait&&P.s.live?`<span class="r3-dist">Ready in about ${P.s.wait} min</span>`:''}</div>
     <div class="r3-btns r3-peekend">${d.custom&&ok?`<button class="btn" type="button" data-act="opts">Make it mine</button>`:''}${ok?`<button class="btn p" type="button" data-act="add">Add · ${money(d.priceCents)}</button>`:`<button class="btn" type="button" disabled>${esc(why||'Not available')}</button>`}</div>
     ${n>1?`<div class="r3m-pn"><button type="button" data-step="-1" ${i<1?'disabled':''}>${ic('chevLeft','sm')} Previous dish</button><span>${i+1} of ${n}</span><button type="button" data-step="1" ${i>=n-1?'disabled':''}>Next dish ${ic('chevRight','sm')}</button></div>`:''}</div>`;
 }
