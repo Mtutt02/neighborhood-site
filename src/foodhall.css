@@ -740,3 +740,11 @@ html[data-r3] .fh-chips,html[data-r3] .fh-find .fh-chips{padding-top:5px;padding
 .bk-pill.done{border-color:var(--gold);color:var(--ink)}
 .bk-pill.off{opacity:.6}
 .bk-form .btn[disabled],.bk-acts .btn[disabled]{opacity:.7;pointer-events:none}
+
+/* Lead time (hub munchor #1526) */
+.fh-notice{display:inline-block;margin:6px 0 0;padding:3px 9px;border-radius:999px;border:1px solid var(--gold);color:var(--ink);font:700 11px/1.3 var(--body);letter-spacing:.2px}
+.fh-notice-box{margin:10px 0 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:var(--card,transparent)}
+.fh-notice-box .fh-notice-h{margin:0 0 8px;color:var(--ink)}
+.fh-notice-box .input{width:100%;min-height:44px;margin-top:6px;font-size:16px}
+.fh-notice-box .input[aria-invalid="true"]{border-color:var(--bad,#c0392b)}
+.fh-werr{margin:6px 0 0}

@@ -737,7 +737,7 @@ window.StallView=function(id){
     inside.appendChild(dish);
     const card=document.createElement('section'); card.className='r3-oncounter';
     card.classList.add('r3-peekend'); card.innerHTML=`<div class="r3-top"><div class="grow"><div class="r3-eb">On the counter</div><div class="r3-cn">${esc(d.name)}</div>${d.desc?`<p class="r3-sub">${esc(d.desc)}</p>`:''}</div><div class="r3-price">${money(d.priceCents)}</div></div>
-      <div class="r3-meta">${pill(s)}${s.wait&&s.live?`<span class="r3-dist">Ready in about ${s.wait} min</span>`:''}</div>
+      <div class="r3-meta">${pill(s)}${(DB.dish(d.id)||d).noticeHours?`<span class="r3-dist fh-notice-txt">${esc(noticeLabel((DB.dish(d.id)||d).noticeHours))}</span>`:s.wait&&s.live?`<span class="r3-dist">Ready in about ${s.wait} min</span>`:''}</div>
       ${R.view==='regular'?farNote(s):''}<div class="r3-btns">${d.custom&&!far?`<button class="btn" type="button" onclick="optionSheet('${d.id}')">Make it mine</button>`:''}
         ${canBuy?`<button class="btn p" type="button" onclick="addDish('${d.id}',this)">Add · ${money(d.priceCents)}</button>`:`<button class="btn" type="button" disabled>${far?'Too far to order':s.live?esc(x.t||'Closed now'):s.claimed?'Opening soon':s.preview?'Coming soon':'Example stall: no orders'}</button>`}</div>`;
     px.insertBefore(card,px.firstChild);
@@ -785,7 +785,7 @@ window.optBody=function(d){
       :`<button class="r3-opt${on?' on':''}" role="${radio?'radio':'checkbox'}" aria-checked="${on}" ${out?'disabled':''} data-oid="${esc(o.id)}"><span class="grow">${esc(o.name)}${out?' · sold out':''}</span>${dl?`<b>+${money(dl).replace(/\.00$/,'')}</b>`:''}</button>`; }).join('')}</div></fieldset>`; };
   return `<div class="r3-opts" id="optsheet"><div class="r3-ohd">${foodPic(d,'r3-oimg')}<div><div class="r3-eb">Make it mine</div><div class="r3-h">${esc(d.name)}</div><div class="r3-sub">${esc(s?s.name:'')}</div></div></div>
     ${gs.map(group).join('')}
-    <div class="r3-obar"><div class="r3-orow"><span>${s&&s.kind==='truck'?'Pickup at the truck':'Pickup'}${s&&s.wait?` · ready in about ${s.wait} min`:''}</span><b>Total ${total}</b></div>
+    <div class="r3-obar"><div class="r3-orow"><span>${s&&s.kind==='truck'?'Pickup at the truck':'Pickup'}${d.noticeHours?` · ${esc(noticeLabel(d.noticeHours))}`:s&&s.wait?` · ready in about ${s.wait} min`:''}</span><b>Total ${total}</b></div>
     <button class="btn p" ${need?'disabled':''} onclick="optAdd(this)">${need?esc(need):'Add to cart · '+total}</button></div></div>`;
 };
 
