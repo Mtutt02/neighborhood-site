@@ -40,7 +40,7 @@ const CATALOG = {
   products: [
     product(CAKE, SHOP, 'Celebration Cake (8-inch)', 'Two layers, your flavor and colors. 48 hours notice.', 6500),   /* notice only in the text: the fallback */
     product(BOX, SHOP, 'Wedding Cookie Box', 'Boxed and ribboned.', 9000),                                           /* notice from the column */
-    product(COOKIE, SHOP, 'Cookie', 'Baked this morning.', 300),                                                      /* no notice */
+    product(COOKIE, SHOP, 'Cookie', 'Baked this morning. Dough rested 24 hours ahead, made 2 days in advance.', 300),                                                      /* no notice */
   ],
   notice: [{ id: BOX, notice_hours: 72 }],
 };

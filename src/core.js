@@ -12,7 +12,7 @@ const el = (h)=>{const t=document.createElement('template');t.innerHTML=h.trim()
 const money = c => c==null?'':'$'+(c/100).toFixed(2);
 /* Lead time (hub munchor #1526). A dish needs notice when its notice_hours (0570) is set, else when its description says "48 hours notice".
    Same rule as the order function (supabase/functions/_shared/noticeHours.ts): the column wins, 1..720 hours. */
-const NOTICE_RE=/(\d{1,3})\s*[-\u2010-\u2013 ]?\s*(hours?|hrs?|days?)\b['\u2019]?\s*(?:of\s+)?(?:notice|in advance|advance notice|ahead)/i;
+const NOTICE_RE=/(\d{1,3})\s*[-\u2010-\u2013 ]?\s*(hours?|hrs?|days?)\b['\u2019]?\s*(?:of\s+)?(?:advance\s+)?notice\b/i;
 function noticeFromText(t){ const m=NOTICE_RE.exec(String(t||'')); if(!m) return 0; const n=Number(m[1])*(/^d/i.test(m[2])?24:1); return n>=1&&n<=720?n:0; }
 function noticeOf(column,desc,name){ const c=Number(column); return Number.isInteger(c)&&c>=1&&c<=720?c:(noticeFromText(desc)||noticeFromText(name)); }
 const noticeLabel=h=>`Order ${h} ${h===1?'hr':'hrs'} ahead`;
