@@ -406,7 +406,7 @@ async function loadLive(){
     /* catering packages (is_package, 0247) and pre-order dates (0502) are asked separately and fail-open, like hide_sold_out:
        the plate query below is untouched, so a database without these columns just shows every dish as a dish, as before */
     const pkgP=fetch(`${LIVE.url}/rest/v1/products?select=id,is_package,serves,deposit_cents,video_url&or=(is_package.eq.true,name.ilike.*%5Bpkg%5D*,description.ilike.Package*)`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
-    const preP=fetch(`${LIVE.url}/rest/v1/products?select=id,preorder_ready_at,preorder_cutoff_at&preorder=eq.true`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+    const preP=fetch(`${LIVE.url}/rest/v1/products?select=id,preorder_ready_at,preorder_cutoff_at,deposit_cents&preorder=eq.true`,{headers:h}).then(r=>r.ok?r.json():[]).catch(()=>[]);
     /* Restaurant Row restaurants their owners published (0492). Fail-open: a database without the function just has none. */
     /* owner-picked stall looks (0493). Fail-open: a database without the function just means automatic looks. */
     const picksP=fetch(`${LIVE.url}/rest/v1/rpc/neighborhood_stall_picks`,{method:'POST',headers:{...h,'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
@@ -436,7 +436,7 @@ async function loadLive(){
       /* a dish with options opens the picker (optionSheet); the server re-prices every choice */
       section:String(p.category||'').trim().slice(0,40),menuId:isId(p.menu_id)?p.menu_id:'',
       custom:cleanGroups(p.option_groups).length>0,groups:cleanGroups(p.option_groups),preorder:!!p.preorder,
-      preorderReadyAt:validTime((preRows.get(p.id)||{}).preorder_ready_at),preorderCutoffAt:validTime((preRows.get(p.id)||{}).preorder_cutoff_at),tag:''}));
+      preorderReadyAt:validTime((preRows.get(p.id)||{}).preorder_ready_at),preorderCutoffAt:validTime((preRows.get(p.id)||{}).preorder_cutoff_at),preorderDepositCents:Number((preRows.get(p.id)||{}).deposit_cents)||0,tag:''}));
     stalls.forEach(st=>{ st.packages=packages.filter(k=>k.stallId===st.id); });
     /* each store's menus, same fields and the same live-now rule as Munchor Food Hall (src/lib/menuSchedule.ts) */
     const menus=(Array.isArray(mn)?mn:[]).filter(m=>isId(m.id)&&ids.has(m.store_id)).map(m=>({id:m.id,stallId:'live_'+m.store_id,name:String(m.name||'Menu').slice(0,40),sort:Number(m.sort)||0,

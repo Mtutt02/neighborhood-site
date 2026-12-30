@@ -432,7 +432,7 @@ window.payStall=async function(stallId,btn){
   if(c.fulfillment==='delivery'&&!(c.quote&&c.quote.ok&&c.quote.address===c.address.trim())){ toast('Check the delivery address first'); return; }
   const phone=c.fulfillment==='delivery'?usPhone(phoneVal(c)):'';
   if(c.fulfillment==='delivery'&&!phone) return phoneFail(stallId,s.liveId,phoneVal(c).trim()?'That number doesn’t look right. Use a US mobile, like (555) 123-4567.':'Add your mobile number so your driver can reach you.');
-  const sub=group.reduce((n,l)=>n+l.unit*l.q,0), tip=tipCents(c,sub);
+  const sub=PreorderMoney.dueNow(group), tip=tipCents(c,sub); /* tip on what is charged now (the deposit on a pre-order), as the app does */
   const old=btn.innerHTML; btn.dataset.busy='1'; btn.disabled=true; btn.innerHTML='<span>Placing your order…</span>';
   const undo=msg=>{ btn.dataset.busy=''; btn.disabled=false; btn.innerHTML=old; if(msg) showErr(stallId,msg); };
   try{ if(indie&&!Legal.has('foodhall_safety')) await Legal.record(['foodhall_safety']); }catch(e){ return undo('We couldn’t save your food safety agreement. Check your connection and try again.'); }
@@ -475,16 +475,29 @@ function stripeJs(){
     const sc=document.createElement('script'); sc.src='https://js.stripe.com/v3/'; sc.onload=make; sc.onerror=()=>no(new Error('stripe')); document.head.appendChild(sc);
   });
 }
-function totalsRows(o,amount){
+/* the fee rule for a kitchen (fee_quote, public): only a pre-order sheet needs it, to say what the balance leg costs. null = unknown, so the sheet says "+ service fee" with no number rather than a wrong one */
+const FeeRules={};
+async function feeRule(storeId){
+  if(FeeRules[storeId]) return FeeRules[storeId];
+  try{ const r=await sb.rpc('fee_quote',{p_store:storeId}), d=r&&r.data;
+    if(d&&Number.isInteger(d.serviceBps)&&Number.isInteger(d.serviceFixedCents)) return FeeRules[storeId]={bps:d.serviceBps,fixed:d.serviceFixedCents}; }catch(e){}
+  return null;
+}
+function totalsRows(o,amount,rule){
   const row=(l,v)=>v?`<div><span>${l}</span><span>${money(v)}</span></div>`:'';
   const later=Number(o.balanceCents)||0;
-  return `<div class="fh-tot">${row('Food',o.subtotalCents)}${row('Service fee',o.feeCents)}${row('Delivery',o.deliveryFeeCents)}${row('Sales tax',o.taxCents)}${row('Tip',o.tipCents)}
-    <div class="t"><span>${later?'Due now':'Total'}</span><span>${money(amount)}</span></div>${later?`<div><span>Due when it’s ready</span><span>${money(later)}</span></div>`:''}</div>`;
+  /* subtotalCents is the FULL price; with a balance only the deposit is charged now */
+  const food=later?Math.max(0,(Number(o.subtotalCents)||0)-later):o.subtotalCents;
+  const bal=PreorderMoney.balanceDue(later,rule);
+  const laterRow=!later?'':`<div><span>Balance later</span><span>${money(later)}${bal.fee==null?' + service fee':` + ${money(bal.fee)} service fee`}</span></div>${bal.total!=null?`<div><span>Balance later incl. fee</span><span>${money(bal.total)}</span></div>`:''}`;
+  return `<div class="fh-tot">${row(later?'Deposit now':'Food',food)}${row('Service fee',o.feeCents)}${row('Delivery',o.deliveryFeeCents)}${row('Sales tax',o.taxCents)}${row('Tip',o.tipCents)}
+    <div class="t"><span>${later?'Due now':'Total'}</span><span>${money(amount)}</span></div>${laterRow}</div>`;
 }
 async function openPay({orderId,order,secret,amount,stall}){
   let busy=false;
+  const rule=(order&&Number(order.balanceCents)>0&&stall&&stall.liveId)?await feeRule(stall.liveId):null;
   openSheet(`<div class="fh-pay"><div class="fh-kicker">Secure checkout</div><div class="sign" style="font-size:26px">Pay ${esc(stall.name)}</div>
-    ${totalsRows(order||{},amount)}
+    ${totalsRows(order||{},amount,rule)}
     <div id="payel" class="fh-payel"><div class="fh-skel">Loading the secure card form…</div></div>
     <div class="fh-err" id="payerr" role="alert"></div>
     <button class="btn" id="paybtn" disabled>Pay ${money(amount)}</button>
