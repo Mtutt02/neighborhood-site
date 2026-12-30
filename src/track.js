@@ -213,7 +213,7 @@ function driverHtml(d){
 }
 function moreHtml(d){
   const o=S.o, items=(o.order_items||[]).map(i=>`<li><span>${esc(i.qty)} ×</span> ${esc(i.name)}</li>`).join('');
-  const tot=typeof totalsRows==='function'?totalsRows({subtotalCents:o.subtotal_cents,feeCents:o.fee_cents,deliveryFeeCents:o.delivery_fee_cents,taxCents:o.tax_cents,tipCents:o.tip_cents},o.total_cents||0).replace('>Total<',`>${o.paid?'Paid':'Total'}<`):'';
+  const tot=typeof totalsRows==='function'?totalsRows({subtotalCents:o.subtotal_cents,feeCents:o.fee_cents,deliveryFeeCents:o.delivery_fee_cents,taxCents:o.tax_cents,tipCents:o.tip_cents,discountLines:o.discount_lines||[],storeName:typeof storeName==='function'?storeName(o.store_id):''},o.total_cents||0).replace('>Total<',`>${o.paid?'Paid':'Total'}<`):'';
   return `<div class="trk-block"><div class="fh-kicker">Your order${S.address&&d.del?` · to ${esc(S.address.split(',')[0])}`:''}</div>${items?`<ul class="trk-items">${items}</ul>`:''}${tot}</div>
     <button class="btn trk-help" onclick="Help.open()">${ic('msg','sm')} Help, receipt &amp; changes</button>
     <p class="xs muted" style="margin:8px 2px 0;text-align:center">Message the kitchen${d.del?' or your driver':''}, see your receipt, or cancel before they accept.</p>

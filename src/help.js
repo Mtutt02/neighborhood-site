@@ -108,7 +108,7 @@ function homeHtml(){
 function receiptHtml(){
   const t=T(), o=t.o, del=o.fulfillment==='delivery';
   const items=(o.order_items||[]).map(i=>`<li><span>${esc(i.qty)} ×</span> ${esc(i.name)}</li>`).join('');
-  const tot=totalsRows({subtotalCents:o.subtotal_cents,feeCents:o.fee_cents,deliveryFeeCents:o.delivery_fee_cents,taxCents:o.tax_cents,tipCents:o.tip_cents},o.total_cents||0).replace('>Total<',`>${o.paid?'Paid':'Total'}<`);
+  const tot=totalsRows({subtotalCents:o.subtotal_cents,feeCents:o.fee_cents,deliveryFeeCents:o.delivery_fee_cents,taxCents:o.tax_cents,tipCents:o.tip_cents,discountLines:o.discount_lines||[],storeName:typeof storeName==='function'?storeName(o.store_id):''},o.total_cents||0).replace('>Total<',`>${o.paid?'Paid':'Total'}<`);
   const when=o.created_at?new Date(o.created_at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   const st={placed:'Sent to the kitchen',accepted:'Accepted',preparing:'Cooking',ready:'Ready',completed:del?'Delivered':'Picked up',canceled:'Canceled',refunded:'Refunded'}[o.status]||'In progress';
   return `<div class="hlp" data-v="receipt">${bar('Receipt')}
