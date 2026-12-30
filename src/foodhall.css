@@ -740,3 +740,13 @@ html[data-r3] .fh-chips,html[data-r3] .fh-find .fh-chips{padding-top:5px;padding
 .bk-pill.done{border-color:var(--gold);color:var(--ink)}
 .bk-pill.off{opacity:.6}
 .bk-form .btn[disabled],.bk-acts .btn[disabled]{opacity:.7;pointer-events:none}
+
+/* 0574 seller deals and codes: the code box, the deal lines (tray, pay sheet, receipt), "was $X" */
+.fh-code{margin-top:12px}
+.fh-code .row{display:flex;gap:8px;margin-top:4px;align-items:stretch}
+.fh-code .input{flex:1;text-transform:uppercase;letter-spacing:.08em;font-weight:600;min-width:0}
+.fh-codeon{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--gold,#c9a45c);border-radius:10px;letter-spacing:.06em}
+.fh-deals{margin-top:10px;border-top:1px dashed var(--line2)}
+.fh-dl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 0;color:var(--ink2)}
+.fh-dl b,.fh-dl>span:last-child{color:var(--ok,#2f7d4f);font-weight:700;white-space:nowrap}
+.fh-was{color:var(--ink3,#8a8178);text-decoration:line-through;margin-left:4px}

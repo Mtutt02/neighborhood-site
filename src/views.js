@@ -765,12 +765,12 @@ function TrayView(){
        address check at checkout is the real answer (near.js) */
     const rr=Near.reach(s), canDel=s.delivery&&rr.delivers;
     if(c.fulfillment==='delivery'&&!canDel&&s.pickup) c.fulfillment='pickup'; if(c.fulfillment==='pickup'&&!s.pickup&&s.delivery) c.fulfillment='delivery';
-    const q=c.quote&&c.quote.address===c.address.trim()?c.quote:null, del=c.fulfillment==='delivery';
+    const q=c.quote&&c.quote.address===c.address.trim()?c.quote:null, del=c.fulfillment==='delivery', dn=dealNow(sid);
     return `<div class="fh-trayg live"><div class="hd">${logoTile(s,'av')}<b class="grow">${esc(s.name)}</b><span class="fh-badge live"><i></i>Live</span></div>
       ${isClosed(s)?`<div class="fh-reach far">${ic('clock','sm')}<span><b>${esc(s.name)}</b>: ${esc(Status.text(s))}. You can check out once they’re taking orders again.</span></div>`:''}
       ${rr.far?`<div class="fh-reach far">${ic('pin','sm')}<span><b>${esc(s.name)}</b> is in <b>${esc(rr.cityState||'another area')}</b>, ${esc(Near.fmt(rr.mi))} from you. This is pickup there, not delivery to you.</span></div>`
         :s.delivery&&!canDel&&s.pickup?`<p class="xs muted" style="margin:6px 0 0">${esc(s.name)} delivers within ${rr.radius} mi; you’re ${esc(Near.fmt(rr.mi))} away, so this one is pickup.</p>`:''}
-      ${ls.map(l=>`<div class="ln">${foodPic(l.d,'sm')}<span class="grow">${esc(l.d.name)}${l.sel.length?`<br><span class="xs muted">${esc(l.sel.map(x=>x.name).join(', '))}</span>`:''}<br><span class="sm muted">${money(l.unit)}${l.d.preorder?' · '+esc(preorderInfo(l.d).short):''}</span></span>
+      ${ls.map(l=>`<div class="ln">${foodPic(l.d,'sm')}<span class="grow">${esc(l.d.name)}${l.sel.length?`<br><span class="xs muted">${esc(l.sel.map(x=>x.name).join(', '))}</span>`:''}<br><span class="sm muted">${lineMoneyHtml(s,l)}${l.d.preorder?' · '+esc(preorderInfo(l.d).short):''}</span></span>
         <span class="fh-qty"><button aria-label="One less ${esc(l.d.name)}" onclick="Tray.setQty('${l.key}',${l.q-1});render()">${ic('minus','sm')}</button><span>${l.q}</span><button aria-label="One more ${esc(l.d.name)}" onclick="Tray.setQty('${l.key}',${Math.min(50,l.q+1)});render()">${ic('plus','sm')}</button></span></div>`).join('')}
       ${s.pickup&&canDel?`<div class="seg fh-seg2" role="tablist" aria-label="Pickup or delivery from ${esc(s.name)}"><button role="tab" aria-selected="${!del}" class="${!del?'on':''}" onclick="setFulfil('${sid}','pickup')">${ic('bag','sm')}Pickup</button><button role="tab" aria-selected="${del}" class="${del?'on':''}" onclick="setFulfil('${sid}','delivery')">${ic('car','sm')}Delivery</button></div>`
         :`<p class="xs muted fh-mode">${ic(del?'car':'bag','xs')} ${del?'Delivery':'Pickup'} only. ${del?'':'You get the pickup spot as soon as it’s paid.'}</p>`}
@@ -780,10 +780,11 @@ function TrayView(){
         <div class="field fh-phone"><label for="ph_${s.liveId}">Your mobile number</label><input class="input" id="ph_${s.liveId}" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(phoneVal(c))}" placeholder="(555) 123-4567" enterkeyhint="done" aria-describedby="phh_${s.liveId} phe_${s.liveId}"${c.phoneErr?' aria-invalid="true"':''} oninput="setPhone('${sid}',this.value)" onfocus="setTimeout(()=>this.scrollIntoView({block:'center',behavior:prefersMotion?'smooth':'auto'}),250)">
           <p class="xs muted" id="phh_${s.liveId}">Your driver calls or texts this if they can’t find you. Only the kitchen and your driver get it.</p><p class="fh-err fh-perr" id="phe_${s.liveId}" data-perr="${sid}" role="alert">${esc(c.phoneErr||'')}</p></div>`:''}
       <div class="fh-tips" role="radiogroup" aria-label="Tip for ${esc(s.name)}"><span class="xs muted">Tip</span>${[0,10,15,20].map(p=>`<button role="radio" aria-checked="${c.tipPct===p}" class="${c.tipPct===p?'on':''}" onclick="setTip('${sid}',${p})">${p?p+'%':'None'}</button>`).join('')}${tip?`<span class="xs muted">${money(tip)}</span>`:''}</div>
+      ${dealBoxHtml(sid)}
       <div class="fh-paym" data-paym="${sid}">${payMethodHtml(sid)}</div>
       <div class="fh-err" data-err="${sid}" role="alert"></div>
-      <button class="btn split" data-pay="${sid}" onclick="payStall('${sid}',this)"><span class="lbl">${payLbl(sid)}</span><span>${money(sub+tip+(del&&q&&q.ok?q.fee:0))}+</span></button>
-      <p class="xs muted" style="margin:6px 0 0">Food${tip?' + tip':''}${del&&q&&q.ok?' + delivery':''}. The service fee and any sales tax are added by Munchor and shown before you pay.</p></div>`;
+      <button class="btn split" data-pay="${sid}" onclick="payStall('${sid}',this)"><span class="lbl">${payLbl(sid)}</span><span>${money(sub-(dn?dn.discountCents:0)+tip+(del&&q&&q.ok?q.fee:0))}+</span></button>
+      <p class="xs muted" style="margin:6px 0 0">Food${dn?' − deals':''}${tip?' + tip':''}${del&&q&&q.ok?' + delivery':''}. The service fee and any sales tax are added by Munchor and shown before you pay.</p></div>`;
   };
   const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('#/')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Your cart</div></div><button class="ibtn" aria-label="Your orders" onclick="${Auth.user()?"go('#/orders')":'accountSheet()'}">${ic('receipt')}</button></div>
     <div class="px rise">
@@ -797,6 +798,8 @@ function TrayView(){
   const liveIds=live.map(id=>DB.stall(id).liveId);
   v._after=()=>{
     if(live.length&&(Auth.user()||DEMO_CR)) Credits.load(liveIds).then(paintAllPay);
+    /* 0574: each kitchen's live specials, then the server's price for this cart (repaints only when the answer changes) */
+    live.forEach(sid=>{ const st=DB.stall(sid); Deals.loadSpecials(st.liveId).then(()=>refreshDeal(sid)).then(ch=>{ if(ch) render(); }).catch(()=>{}); });
     if(Auth.user()&&!Auth.accepted) Legal.load().then(()=>{ if(Legal.has('foodhall_safety')) render(); }).catch(()=>{});
   };
   return v;
@@ -838,7 +841,7 @@ function OrderView(id){
     <div class="px">
       <div class="fh-ticket ${k==='ready'?'ready':k==='done'?'picked':'cooking'}"><div class="hd">${logoTile(DB.stall('live_'+o.store_id)||{name},'av')}<b class="grow">${esc(name)}</b><span class="fh-state">${esc(S.t)}</span></div>
         <div class="bar"><i style="width:${S.bar}%"></i></div><div class="items">${items}</div></div>
-      <div class="fh-tot" style="margin-top:14px"><div><span>${del?'Delivery':'Pickup'} · ${esc(new Date(o.created_at).toLocaleDateString([], {month:'short',day:'numeric'}))} ${esc(clock(o.created_at))}</span><span></span></div><div class="t"><span>${o.paid?'Paid':'Total'}</span><span>${money(o.total_cents||0)}</span></div></div>
+      <div class="fh-tot" style="margin-top:14px"><div><span>${del?'Delivery':'Pickup'} · ${esc(new Date(o.created_at).toLocaleDateString([], {month:'short',day:'numeric'}))} ${esc(clock(o.created_at))}</span><span></span></div>${(o.discount_lines||[]).map(d=>`<div class="fh-dl"><span>${esc(d.title)}${d.code?` · ${esc(d.code)}`:''}<br><span class="xs muted">${esc(dealSponsorLabel(d.sponsor,name))}</span></span><span>−${money(d.cents)}</span></div>`).join('')}<div class="t"><span>${o.paid?'Paid':'Total'}</span><span>${money(o.total_cents||0)}</span></div></div>
       <div class="gap16"></div>
       ${k==='unpaid'?`<button class="btn" onclick="finishPaying('${o.id}',this)">${ic('lock','sm')} Finish paying</button><div class="gap8"></div>`:''}
       <a class="btn ghost fh-order" href="${ORDER_URL(o.id)}" target="_blank" rel="noopener">${del?'Delivery details, receipt & help':'Pickup spot, receipt & help'}${ic('ext','sm')}</a>
