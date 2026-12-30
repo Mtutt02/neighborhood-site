@@ -760,7 +760,7 @@ function TrayView(){
   const indie=live.some(id=>indieKitchen(DB.stall(id)));
   const needSafety=indie&&!(Auth.user()&&Auth.accepted&&Legal.has('foodhall_safety'));
   const group=sid=>{
-    const s=DB.stall(sid), ls=by[sid], c=Checkout.st(s.liveId), sub=ls.reduce((n,l)=>n+l.unit*l.q,0), tip=tipCents(c,sub);
+    const s=DB.stall(sid), ls=by[sid], c=Checkout.st(s.liveId), sub=PreorderMoney.dueNow(ls), tip=tipCents(c,sub); /* what is charged now: the deposit on a pre-order, the full price otherwise */
     /* delivery only when you're inside their delivery range, as far as we can tell from where you said you are; the
        address check at checkout is the real answer (near.js) */
     const rr=Near.reach(s), canDel=s.delivery&&rr.delivers;
@@ -783,7 +783,7 @@ function TrayView(){
       <div class="fh-paym" data-paym="${sid}">${payMethodHtml(sid)}</div>
       <div class="fh-err" data-err="${sid}" role="alert"></div>
       <button class="btn split" data-pay="${sid}" onclick="payStall('${sid}',this)"><span class="lbl">${payLbl(sid)}</span><span>${money(sub+tip+(del&&q&&q.ok?q.fee:0))}+</span></button>
-      <p class="xs muted" style="margin:6px 0 0">Food${tip?' + tip':''}${del&&q&&q.ok?' + delivery':''}. The service fee and any sales tax are added by Munchor and shown before you pay.</p></div>`;
+      <p class="xs muted" style="margin:6px 0 0">${ls.some(l=>l.d.preorder)?'Deposit':'Food'}${tip?' + tip':''}${del&&q&&q.ok?' + delivery':''}. ${ls.some(l=>l.d.preorder&&sub<ls.reduce((n,x)=>n+x.unit*x.q,0))?'The rest is paid later. ':''}The service fee and any sales tax are added by Munchor and shown before you pay.</p></div>`;
   };
   const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('#/')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Your cart</div></div><button class="ibtn" aria-label="Your orders" onclick="${Auth.user()?"go('#/orders')":'accountSheet()'}">${ic('receipt')}</button></div>
     <div class="px rise">
