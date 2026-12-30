@@ -784,7 +784,7 @@ function TrayView(){
       <div class="fh-paym" data-paym="${sid}">${payMethodHtml(sid)}</div>
       <div class="fh-err" data-err="${sid}" role="alert"></div>
       <button class="btn split" data-pay="${sid}" onclick="payStall('${sid}',this)"><span class="lbl">${payLbl(sid)}</span><span>${money(sub-(dn?dn.discountCents:0)+tip+(del&&q&&q.ok?q.fee:0))}+</span></button>
-      <p class="xs muted" style="margin:6px 0 0">Food${dn?' − deals':''}${tip?' + tip':''}${del&&q&&q.ok?' + delivery':''}. The service fee and any sales tax are added by Munchor and shown before you pay.</p></div>`;
+      <p class="xs muted" style="margin:6px 0 0">Food${dn?' after deals':''}${tip?', plus tip':''}${del&&q&&q.ok?', plus delivery':''}. The service fee and any sales tax are added by Munchor and shown before you pay.</p></div>`;
   };
   const v=scr(`<div class="top"><button class="ibtn" aria-label="Back" onclick="goBack('#/')">${ic('chevLeft')}</button><div class="ttl"><div class="sign" style="font-size:20px">Your cart</div></div><button class="ibtn" aria-label="Your orders" onclick="${Auth.user()?"go('#/orders')":'accountSheet()'}">${ic('receipt')}</button></div>
     <div class="px rise">

@@ -20,7 +20,7 @@ test('the same sentences as the Munchor app and the database (0574)',()=>{
 });
 test('who paid: the store, or a Munchor special',()=>{
   assert.equal(dealSponsorLabel('seller','Mama’s'),'Paid by Mama’s');
-  assert.equal(dealSponsorLabel('munchor','Mama’s'),'Munchor special');
+  assert.equal(dealSponsorLabel('munchor','Mama’s'),'Paid by Munchor');
   assert.equal(dealSponsorLabel('mixed','Mama’s'),'Paid by Mama’s and Munchor');
 });
 test('happy hour, overnight hours and weekdays are judged in the deal’s own time zone',()=>{

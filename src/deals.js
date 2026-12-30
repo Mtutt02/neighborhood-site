@@ -31,7 +31,7 @@ function dealErrorText(code,ctx){
 }
 /* who paid for a discount, on the cart and the receipt */
 function dealSponsorLabel(sponsor,storeName){
-  if(sponsor==='munchor') return 'Munchor special';
+  if(sponsor==='munchor') return 'Paid by Munchor';
   if(sponsor==='mixed') return `Paid by ${storeName||'the store'} and Munchor`;
   return `Paid by ${storeName||'the store'}`;
 }

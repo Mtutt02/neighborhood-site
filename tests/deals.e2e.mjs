@@ -116,26 +116,26 @@ for (const scheme of ['light', 'dark']) {
   await page.locator('.fh-deals').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -120));
   await shot(page, `01-tray-special-was-paid-by-${scheme}`);
   /* 2: invalid codes */
-  const input = page.locator('.fh-code .input');
-  await input.fill('old10'); await page.locator('.fh-code .btn').click();
+  const input = page.locator('.fh-promo .input');
+  await input.fill('old10'); await page.locator('.fh-promo .btn').click();
   await page.waitForSelector('.fh-err[role=alert]', { timeout: 5000 });
   ok(/That code has expired/.test(await txt(page, '.fh-err[role=alert]')), 'expired code: refusal says "That code has expired."');
-  await page.locator('.fh-code').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -200));
+  await page.locator('.fh-promo').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -200));
   await shot(page, `02-tray-code-expired-${scheme}`);
-  await page.locator('.fh-code .input').fill('big50'); await page.locator('.fh-code .btn').click();
+  await page.locator('.fh-promo .input').fill('big50'); await page.locator('.fh-promo .btn').click();
   await page.waitForFunction(() => /minimum/.test(document.querySelector('.fh-err[role=alert]')?.textContent || ''), null, { timeout: 5000 });
   ok(/Add \$26\.00 more.*minimum \$50\.00/.test(await txt(page, '.fh-err[role=alert]')), 'min-not-met code: refusal names the gap and the minimum');
-  ok(await page.locator('.fh-codeon').count() === 0, 'refused code is not left applied');
-  await page.locator('.fh-code').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -200));
+  ok(await page.locator('.fh-promoon').count() === 0, 'refused code is not left applied');
+  await page.locator('.fh-promo').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -200));
   await shot(page, `03-tray-code-min-not-met-${scheme}`);
   /* 3: valid code */
-  await page.locator('.fh-code .input').fill('save5'); await page.locator('.fh-code .btn').click();
-  await page.waitForSelector('.fh-codeon', { timeout: 5000 });
-  ok(/SAVE5/.test(await txt(page, '.fh-codeon')) && /−\$5\.00/.test(await txt(page, '.fh-codeon')), 'valid code shows applied chip with −$5.00');
+  await page.locator('.fh-promo .input').fill('save5'); await page.locator('.fh-promo .btn').click();
+  await page.waitForSelector('.fh-promoon', { timeout: 5000 });
+  ok(/SAVE5/.test(await txt(page, '.fh-promoon')) && /−\$5\.00/.test(await txt(page, '.fh-promoon')), 'valid code shows applied chip with −$5.00');
   ok(/Welcome \$5 · SAVE5/.test(await txt(page, '.fh-deals')), 'code appears as a deal line');
   ok(/\$13\.00\+/.test(await txt(page, '[data-pay]')), 'pay button shows $13.00+ with both deals');
   ok(!/minimum \$50|has expired/.test(await txt(page, 'body')), 'old refusal cleared once a code applies');
-  await page.locator('.fh-codeon').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -260));
+  await page.locator('.fh-promoon').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -260));
   await shot(page, `04-tray-code-applied-${scheme}`);
   const ov = await overflow(page); ok(ov.sw <= ov.cw, `no horizontal overflow at 390px (${ov.sw} vs ${ov.cw})`);
   /* 4: pay sends the code + expected discount */
